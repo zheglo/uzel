@@ -31,6 +31,10 @@ const DOCK_REFERENCE_HEADING_WIDTH = 430;
 const LEFT_SCREEN_RATIO = 0.6;
 const CARD_SIDE_RATIO = (0.4 * 29) / 488;
 
+// Затемнение уходит к концу сворачивания меню в гамбургер:
+// задержка 0.5 с, закрытие полос и само сворачивание.
+const INTRO_BACKDROP_DURATION = 0.5 + CLOSE_DURATION + OPEN_DURATION;
+
 type MenuState =
   | 'hero'
   | 'intro'
@@ -302,7 +306,7 @@ export function createSectionTransition({
       probe.remove();
 
       return width;
-}
+    }
 
     function hideMenuLetters() {
       for (const element of allLetters) {
@@ -384,8 +388,9 @@ export function createSectionTransition({
       index: number,
       immediately: boolean
     ) {
+      const backdropStart = getComputedStyle(backdrop).opacity;
       stopAnimations();
-      backdrop.style.opacity = '0';
+      backdrop.style.opacity = backdropStart;
       resetMenu();
       hideHeadings();
 
@@ -446,6 +451,8 @@ export function createSectionTransition({
         menuState = 'collapsed';
         showToggle();
 
+        animateBackdrop(0, CLOSE_DURATION);
+
         return;
       }
 
@@ -475,6 +482,8 @@ export function createSectionTransition({
       );
 
       animations.push(raise, close);
+
+      animateBackdrop(0, INTRO_BACKDROP_DURATION);
 
       await close;
 
@@ -929,41 +938,42 @@ export function createSectionTransition({
       settle();
     }
 
-    function updateScrollColor() {
-      if (pendingHref || currentIndex !== null) return;
+function heroProgress() {
+  const start = window.scrollY + hero!.getBoundingClientRect().top;
+  const end = window.scrollY + firstScreen!.getBoundingClientRect().top;
+  const distance = end - start;
 
-      const start =
-        window.scrollY + hero!.getBoundingClientRect().top;
+  if (distance <= 0) return 0;
 
-      const end =
-        window.scrollY +
-        firstScreen!.getBoundingClientRect().top;
+  return Math.max(0, Math.min(1, (window.scrollY - start) / distance));
+}
 
-      const distance = end - start;
+function updateScrollBackdrop() {
+  if (pendingHref || currentIndex !== null || menuState !== 'hero') return;
 
-      if (distance <= 0) return;
+  backdrop.style.opacity = String(heroProgress() * BACKDROP_OPACITY);
+}
 
-      const progress = Math.max(
-        0,
-        Math.min(1, (window.scrollY - start) / distance)
-      );
+function updateScrollColor() {
+  if (pendingHref || currentIndex !== null || menuState !== 'hero') return;
 
-      const element = letters[0];
+  const progress = heroProgress();
+  const element = letters[0];
 
-      if (!element) return;
+  if (!element) return;
 
-      if (progress === 0) {
-        element.style.removeProperty('background-color');
-        return;
-      }
+  if (progress === 0) {
+    element.style.removeProperty('background-color');
+    return;
+  }
 
-      const red = Math.round(208 * (1 - progress));
-      const green = Math.round(211 * (1 - progress));
-      const blue = Math.round(208 * (1 - progress));
+  const red = Math.round(208 * (1 - progress));
+  const green = Math.round(211 * (1 - progress));
+  const blue = Math.round(208 * (1 - progress));
 
-      element.style.backgroundColor =
-        `rgb(${red}, ${green}, ${blue})`;
-    }
+  element.style.backgroundColor =
+    `rgb(${red}, ${green}, ${blue})`;
+}
 
     function settle() {
       if (menuState === 'closing') return;
@@ -1005,6 +1015,7 @@ export function createSectionTransition({
         frame = requestAnimationFrame(() => {
           frame = 0;
           updateScrollColor();
+          updateScrollBackdrop();
         });
       }
 
@@ -1065,6 +1076,10 @@ export function createSectionTransition({
       // Обычный выбор пункта на хиро.
       pendingHref = href;
 
+      if (href !== '#hero') {
+        animateBackdrop(BACKDROP_OPACITY, CLOSE_DURATION);
+      }
+
       for (const element of letters) {
         element?.style.removeProperty('background-color');
       }
@@ -1093,6 +1108,7 @@ export function createSectionTransition({
 
     const initialFrame = requestAnimationFrame(() => {
       updateScrollColor();
+      updateScrollBackdrop();
       settle();
     });
 
