@@ -40,7 +40,7 @@
 </script>
 
 <nav
-  class="pointer-events-none fixed inset-y-0 right-0 z-20 w-[40%] [container-type:inline-size]"
+  class="pointer-events-none fixed inset-y-0 right-0 z-50 w-[40%] [container-type:inline-size]"
   aria-label="Основная навигация"
   {@attach sectionTransition}
 >

@@ -29,6 +29,7 @@ const HAMBURGER_TOP = 0;
 const DOCK_REFERENCE_LOGO_SIZE = 128;
 const DOCK_REFERENCE_HEADING_WIDTH = 430;
 const LEFT_SCREEN_RATIO = 0.6;
+const CARD_SIDE_RATIO = (0.4 * 29) / 488;
 
 type MenuState =
   | 'hero'
@@ -245,7 +246,9 @@ export function createSectionTransition({
 
       const availableWidth = Math.max(
         0,
-        viewportWidth * LEFT_SCREEN_RATIO - dockLeft
+        viewportWidth * (LEFT_SCREEN_RATIO - CARD_SIDE_RATIO) -
+          getLineWidth() -
+          dockLeft
       );
 
       // Размер закреплённой плашки пропорционален Logo.
@@ -285,6 +288,21 @@ export function createSectionTransition({
           HAMBURGER_TOP - hamburgerVisibleTop
       };
     }
+
+    function getLineWidth() {
+      const probe = document.createElement('div');
+
+      probe.style.cssText =
+        'position:absolute;visibility:hidden;width:var(--screen-line-width)';
+
+      document.body.append(probe);
+
+      const width = probe.getBoundingClientRect().width;
+
+      probe.remove();
+
+      return width;
+}
 
     function hideMenuLetters() {
       for (const element of allLetters) {

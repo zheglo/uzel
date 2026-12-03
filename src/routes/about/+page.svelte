@@ -14,7 +14,7 @@
     { id: 'card-1', title: 'Алексей Партола', description: 'управление кросс-функциональными командами', image: image1, imageAlt: 'Алексей Партола' },
     { id: 'card-2', title: 'Матвей Сегал', description: 'аниматор', image: image2, imageAlt: 'Матвей Сегал' },
     { id: 'card-3', title: 'Сергей Юрьевич Жегло', description: 'маргинальный мэтр отечественного дизайна', image: image3, imageAlt: 'Сергей Жегло' },
-    { id: 'card-4', title: 'Никита Скрябин', description: 'отец-основатель, главный начальник', image: image4, imageAlt: 'Никита Скрябин' },
+    { id: 'card-4', title: 'Никита Скрябин', description: 'мультимедиа-художник, дизайнер и куратор', image: image4, imageAlt: 'Никита Скрябин' },
     { id: 'card-5', title: 'Заголовок 5', description: 'Описание 5', image: '', imageAlt: '' },
     { id: 'card-6', title: 'Заголовок 6', description: 'Описание 6', image: '', imageAlt: '' },
     { id: 'card-7', title: 'Заголовок 7', description: 'Описание 7', image: '', imageAlt: '' }
@@ -80,7 +80,7 @@
 
     <div
       bind:this={panel}
-      class="absolute inset-x-0 bottom-0 bg-white"
+      class="absolute inset-x-0 bottom-0 z-0 bg-white"
       style="top: var(--cards-top); clip-path: inset(0 0 0 100%);"
     ></div>
 
@@ -92,7 +92,7 @@
         type="button"
         inert
         aria-label="Закрыть"
-        class="pointer-events-auto absolute left-0 z-40 m-0 block cursor-pointer overflow-hidden border-0 bg-transparent p-0"
+        class="pointer-events-auto absolute left-0 z-60 m-0 block cursor-pointer overflow-hidden border-0 bg-transparent p-0"
         style="width: var(--screen-line-width); height: var(--screen-line-width);"
         onclick={closeCard}
       >
@@ -107,7 +107,7 @@
     </div>
   </div>
 
-  <div bind:this={rightPart} class="absolute inset-y-0 right-0 w-[40%] bg-[#D0D3D0]">
+  <div bind:this={rightPart} class="absolute inset-y-0 right-0 z-0 w-[40%] bg-[#D0D3D0]">
     <div
       class="absolute inset-x-0 bottom-0 [container-type:inline-size]"
       style="top: var(--cards-top);"

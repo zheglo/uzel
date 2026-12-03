@@ -76,6 +76,21 @@
       - var(--hero-mark-gap)
       - var(--hero-mark-size)
     );
+
+    --mark-by-width: calc(var(--hero-text-width) * 128 / 1150);
+    --mark-by-height: calc(var(--hero-text-height) * 128 / 1044);
+    --mark-natural: min(var(--mark-by-width), var(--mark-by-height));
+
+    --mark-floor: min(
+      calc(900px * 0.54 * 128 / 1150),
+      var(--mark-by-height)
+    );
+
+    --dock-side: calc(40vw * 29 / 488);
+    --dock-width: calc(
+      60vw - var(--screen-line-width) - var(--dock-side)
+    );
+    --mark-fill: calc(var(--dock-width) * 128 / 558);
   }
 
   .hero-logo.logo-hover-enabled:hover,
@@ -103,4 +118,24 @@
       );
     }
   }
+
+  @media (max-width: 900px) {
+  .hero-logo.logo-hover-enabled {
+    --hero-mark-size: min(
+      var(--mark-fill),
+      max(var(--mark-natural), var(--mark-floor))
+    );
+
+    --hero-logo-left: max(
+      0px,
+      min(
+        calc(
+          30vw + var(--hero-text-width) / 2
+          - var(--mark-natural) * (614 + 46 + 128) / 128
+        ),
+        calc(var(--dock-width) - var(--hero-mark-size) * 558 / 128)
+      )
+    );
+  }
+}
 </style>
