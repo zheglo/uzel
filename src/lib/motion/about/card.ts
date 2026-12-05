@@ -26,6 +26,16 @@ const MARK_SCALE = 2;
 const BOX_HOME = 'scale(1)';
 const BOX_SCALED = `scale(${MARK_SCALE})`;
 
+const FRAME_DELAY = 0.08;
+
+interface AboutCardElements {
+  panel: HTMLElement;
+  frame: HTMLElement;
+  markBox: HTMLElement;
+  leftPart: HTMLElement;
+  rightPart: HTMLElement;
+}
+
 interface AboutCardElements {
   panel: HTMLElement;
   markBox: HTMLElement;
@@ -76,6 +86,16 @@ export function createAboutCardTransition() {
 
   function applyPlate(card: ActiveCard) {
     card.plate.style.left = PLATE_LEFT;
+  }
+
+  function revealFrame(card: ActiveCard) {
+    const total = DURATION + FRAME_DELAY;
+
+    return animate(
+      card.frame,
+      { clipPath: [PANEL_HIDDEN, PANEL_HIDDEN, PANEL_VISIBLE] },
+      { duration: total, times: [0, FRAME_DELAY / total, 1], ease: EASE }
+    );
   }
 
   function applyPanel(card: ActiveCard) {
@@ -140,7 +160,8 @@ export function createAboutCardTransition() {
 
     await play([
       animate(card.panel, { clipPath: [PANEL_HIDDEN, PANEL_VISIBLE] }, options),
-      animate(card.mark, { transform: [MARK_HIDDEN, MARK_VISIBLE] }, options)
+      animate(card.mark, { transform: [MARK_HIDDEN, MARK_VISIBLE] }, options),
+      revealFrame(card)
     ]);
 
     if (token !== revision) return;
@@ -166,7 +187,7 @@ export function createAboutCardTransition() {
   function open(item: HTMLElement, elements: AboutCardElements): boolean {
     if (active) return false;
 
-    const { panel, markBox, leftPart, rightPart } = elements;
+    const { panel, frame, markBox, leftPart, rightPart } = elements;
     const shell = item.querySelector<HTMLElement>('[data-card-shell]');
     const plate = item.querySelector<HTMLElement>('[data-card-plate]');
     const mark = markBox.querySelector<HTMLElement>('[data-line-mark]');
@@ -182,6 +203,7 @@ export function createAboutCardTransition() {
       plate,
       mark,
       panel,
+      frame,
       markBox,
       leftPart,
       rightPart
@@ -229,7 +251,8 @@ export function createAboutCardTransition() {
     animations.push(
       animate(plate, { left: ['0px', PLATE_LEFT] }, options),
       animate(panel, { clipPath: [PANEL_HIDDEN, PANEL_VISIBLE] }, options),
-      animate(mark, { transform: [MARK_HIDDEN, MARK_VISIBLE] }, options)
+      animate(mark, { transform: [MARK_HIDDEN, MARK_VISIBLE] }, options),
+      revealFrame(card)
     );
 
     return true;
@@ -242,6 +265,7 @@ export function createAboutCardTransition() {
 
     closing = true;
     card.markBox.inert = true;
+    card.frame.inert = true;
 
     const startStage = stage;
 
@@ -294,6 +318,11 @@ export function createAboutCardTransition() {
             card.markBox,
             { top: [now.top, '0px'] },
             { duration: CLOSE_DURATION, ease: EASE }
+          ),
+          animate(
+            card.frame,
+            { clipPath: [PANEL_VISIBLE, PANEL_HIDDEN] },
+            { duration: CLOSE_DURATION, ease: EASE }
           )
         ]);
 
@@ -315,6 +344,11 @@ export function createAboutCardTransition() {
             card.panel,
             { clipPath: [PANEL_VISIBLE, PANEL_HIDDEN] },
             { duration: DURATION, ease: EASE }
+          ),
+          animate(
+            card.frame,
+            { clipPath: [PANEL_VISIBLE, PANEL_HIDDEN] },
+            { duration: CLOSE_DURATION, ease: EASE }
           )
         ]);
 
@@ -338,4 +372,7 @@ export function createAboutCardTransition() {
   }
 
   return { open, close, reset };
+  card.frame.style.clipPath = PANEL_HIDDEN;
+  card.frame.inert = true;
+  card.frame.querySelector<HTMLElement>('[data-frame-scroll]')?.scrollTo(0, 0);
 }

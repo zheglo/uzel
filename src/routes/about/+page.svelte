@@ -1,6 +1,8 @@
 <script lang="ts">
   import AboutCard from '#lib/components/AboutCard.svelte';
   import closeIcon from '#lib/assets/close_b.svg';
+  import AboutIntro from '#lib/components/AboutIntro.svelte';
+  import AboutPanel from '#lib/components/AboutPanel.svelte';
   import image1 from '#lib/assets/about/partola_card.webp';
   import image2 from '#lib/assets/about/segal_card.webp';
   import image3 from '#lib/assets/about/zheglo_card.webp';
@@ -11,9 +13,9 @@
   import { createAboutCardTransition } from '#lib/motion/about/card.ts';
 
   const initialCards = [
-    { id: 'card-1', title: 'Алексей Партола', description: 'управление кросс-функциональными командами', image: image1, imageAlt: 'Алексей Партола' },
+    { id: 'card-1', title: 'Алексей Партола', description: 'графический дизайнер, художник и куратор', image: image1, imageAlt: 'Алексей Партола' },
     { id: 'card-2', title: 'Матвей Сегал', description: 'аниматор', image: image2, imageAlt: 'Матвей Сегал' },
-    { id: 'card-3', title: 'Сергей Юрьевич Жегло', description: 'маргинальный мэтр отечественного дизайна', image: image3, imageAlt: 'Сергей Жегло' },
+    { id: 'card-3', title: 'Сергей Юрьевич Жегло', description: 'маргинальный мэтр различного дизайна', image: image3, imageAlt: 'Сергей Жегло' },
     { id: 'card-4', title: 'Никита Скрябин', description: 'мультимедиа-художник, дизайнер и куратор', image: image4, imageAlt: 'Никита Скрябин' },
     { id: 'card-5', title: 'Заголовок 5', description: 'Описание 5', image: '', imageAlt: '' },
     { id: 'card-6', title: 'Заголовок 6', description: 'Описание 6', image: '', imageAlt: '' },
@@ -30,6 +32,9 @@
 
   let leftPart: HTMLElement | undefined;
   let rightPart: HTMLElement | undefined;
+
+  let frame: HTMLElement | undefined;
+
 
   function shuffle<T>(items: readonly T[]): T[] {
     const result = [...items];
@@ -62,9 +67,9 @@
   }
 
   function selectCard(id: string, item: HTMLElement) {
-    if (activeId || !panel || !markBox || !leftPart || !rightPart) return;
+    if (activeId || !panel || !frame || !markBox || !leftPart || !rightPart) return;
 
-    if (transition.open(item, { panel, markBox, leftPart, rightPart })) {
+    if (transition.open(item, { panel, frame, markBox, leftPart, rightPart })) {
       activeId = id;
     }
   }
@@ -76,13 +81,35 @@
   {@attach shuffleWhenHidden}
 >
   <div bind:this={leftPart} class="absolute inset-y-0 left-0 w-[60%] bg-[#D0D3D0]">
-    <!-- Левый текст -->
+    <AboutIntro>
+      <p class="font-sans font-normal">
+        SvelteKit — это фреймворк для быстрой разработки надежных и производительных веб-приложений с использованием Svelte. Если вы переходите с React, SvelteKit похож на Next. Если вы переходите с Vue, SvelteKit похож на Nuxt.
+
+        Чтобы узнать больше о типах приложений, которые можно создавать с помощью SvelteKit, ознакомьтесь с документацией по типам проектов.
+
+        Коротко говоря, Svelte — это способ создания пользовательских интерфейсов (например, навигационной панели, раздела комментариев или контактной формы), с которыми пользователи взаимодействуют в браузере. Компилятор Svelte преобразует ваши компоненты в JavaScript-код, который рендерит HTML-страницу, и в CSS для её стилизации. Для понимания этого руководства знание Svelte не обязательно, но оно поможет. Если хотите узнать больше, изучите учебник по Svelte.
+
+        Svelte отвечает за рендеринг UI-компонентов. Вы можете комбинировать эти компоненты и отрисовывать целые страницы, используя только Svelte, но для создания полноценного приложения Svelte недостаточно.
+
+        SvelteKit помогает разрабатывать веб-приложения, следуя современным практикам и предлагая решения для распространённых задач. Он предоставляет как базовые функции (например, роутер, обновляющий интерфейс при переходе по ссылкам), так и продвинутые возможности. Среди его многочисленных особенностей — оптимизация сборки для загрузки только необходимого кода; поддержка офлайн-режима; предзагрузка страниц до перехода пользователя; гибкие настройки рендеринга для обработки разных частей приложения на сервере через SSR, в браузере с помощью клиентского рендеринга или во время сборки через пререндеринг; оптимизация изображений и многое другое. Реализация всех современных лучших практик вручную крайне сложна, но SvelteKit берёт эту рутинную работу на себя, позволяя сосредоточиться на творческой части.
+
+        Он мгновенно отображает изменения кода в браузере, обеспечивая молниеносную и удобную разработку благодаря использованию Vite с плагином для Svelte, который поддерживает горячую замену модулей (HMR).    Что такое SvelteKit?
+      </p>
+    </AboutIntro>
 
     <div
       bind:this={panel}
       class="absolute inset-x-0 bottom-0 z-0 bg-white"
       style="top: var(--cards-top); clip-path: inset(0 0 0 100%);"
     ></div>
+
+    <AboutPanel
+      bind:frame
+    >
+      <p class="mt-[var(--screen-line-width)]">
+        <!-- текст карточки -->
+      </p>
+    </AboutPanel>
 
     <div
       class="pointer-events-none absolute inset-y-0 right-0 w-[var(--screen-line-width)] bg-black"
@@ -141,6 +168,7 @@
 
 <style>
   .about {
+    --panel-side: calc(40vw * 29 / 488);
     --hamburger-size: var(--hamburger-height, calc(40vw * 58 / 488));
     --cards-space: calc(var(--hamburger-size) / 3);
     --cards-top: calc(var(--hamburger-size) + var(--cards-space));
