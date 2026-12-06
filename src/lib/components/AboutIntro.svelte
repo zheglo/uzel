@@ -16,7 +16,7 @@
   .about-intro {
     position: absolute;
     top: var(--logo-size, 0px);
-    left: var(--logo-left, 0px);
+    left: max(var(--logo-left, 0px), var(--panel-side));
     right: calc(var(--screen-line-width) + var(--panel-side));
     bottom: var(--panel-side);
     overflow: hidden;

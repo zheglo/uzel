@@ -27,6 +27,7 @@ const BOX_HOME = 'scale(1)';
 const BOX_SCALED = `scale(${MARK_SCALE})`;
 
 const FRAME_DELAY = 0.08;
+const NARROW_FRAME_DELAY = DURATION * 0.4;
 
 interface AboutCardElements {
   panel: HTMLElement;
@@ -88,19 +89,32 @@ export function createAboutCardTransition() {
     card.plate.style.left = PLATE_LEFT;
   }
 
-  function revealFrame(card: ActiveCard) {
-    const total = DURATION + FRAME_DELAY;
+  function revealFrame(card: ActiveCard, hidden: string, delay: number) {
+    const total = DURATION + delay;
 
     return animate(
       card.frame,
-      { clipPath: [PANEL_HIDDEN, PANEL_HIDDEN, PANEL_VISIBLE] },
-      { duration: total, times: [0, FRAME_DELAY / total, 1], ease: EASE }
+      { clipPath: [hidden, hidden, PANEL_VISIBLE] },
+      { duration: total, times: [0, delay / total, 1], ease: EASE }
     );
+  }
+
+  function frameHidden(card: ActiveCard) {
+    const frame = card.frame.getBoundingClientRect();
+    const line = card.markBox.getBoundingClientRect();
+    const gap = Math.max(0, line.left - frame.right);
+
+    return `inset(0 ${-gap}px 0 ${frame.width + gap}px)`;
   }
 
   function applyPanel(card: ActiveCard) {
     card.panel.style.clipPath = PANEL_VISIBLE;
     card.mark.style.transform = MARK_VISIBLE;
+  }
+
+  function applyFrame(card: ActiveCard) {
+    card.frame.style.clipPath = PANEL_VISIBLE;
+    card.frame.inert = false;
   }
 
   function applyExtend(card: ActiveCard) {
@@ -160,18 +174,19 @@ export function createAboutCardTransition() {
 
     await play([
       animate(card.panel, { clipPath: [PANEL_HIDDEN, PANEL_VISIBLE] }, options),
-      animate(card.mark, { transform: [MARK_HIDDEN, MARK_VISIBLE] }, options),
-      revealFrame(card)
+      animate(card.mark, { transform: [MARK_HIDDEN, MARK_VISIBLE] }, options)
     ]);
 
     if (token !== revision) return;
 
     stage = 3;
     applyExtend(card);
+    applyFrame(card);
 
     await play([
       animate(card.leftPart, { width: [LEFT_WIDTH, LEFT_WIDTH_FULL] }, options),
-      animate(card.rightPart, { transform: [RIGHT_HOME, RIGHT_SHIFT] }, options)
+      animate(card.rightPart, { transform: [RIGHT_HOME, RIGHT_SHIFT] }, options),
+      revealFrame(card, PANEL_HIDDEN, NARROW_FRAME_DELAY)
     ]);
 
     if (token !== revision) return;
@@ -252,7 +267,7 @@ export function createAboutCardTransition() {
       animate(plate, { left: ['0px', PLATE_LEFT] }, options),
       animate(panel, { clipPath: [PANEL_HIDDEN, PANEL_VISIBLE] }, options),
       animate(mark, { transform: [MARK_HIDDEN, MARK_VISIBLE] }, options),
-      revealFrame(card)
+      revealFrame(card, frameHidden(card), FRAME_DELAY)
     );
 
     return true;
@@ -321,9 +336,9 @@ export function createAboutCardTransition() {
           ),
           animate(
             card.frame,
-            { clipPath: [PANEL_VISIBLE, PANEL_HIDDEN] },
+            { clipPath: [PANEL_VISIBLE, frameHidden(card)] },
             { duration: CLOSE_DURATION, ease: EASE }
-          )
+          ),
         ]);
 
         if (token !== revision) return;
@@ -347,9 +362,9 @@ export function createAboutCardTransition() {
           ),
           animate(
             card.frame,
-            { clipPath: [PANEL_VISIBLE, PANEL_HIDDEN] },
+            { clipPath: [PANEL_VISIBLE, frameHidden(card)] },
             { duration: CLOSE_DURATION, ease: EASE }
-          )
+          ),
         ]);
 
         if (token !== revision) return;

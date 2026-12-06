@@ -14,9 +14,6 @@
 
 
 <div bind:this={frame} {@attach followLogo} class="about-frame" inert>
-  <div class="frame-line" aria-hidden="true"></div>
-
-
   <div data-frame-scroll class="frame-scroll text-right">
     {@render children?.()}
   </div>
@@ -25,40 +22,18 @@
 
 <style>
   .about-frame {
-    --frame-border: 1px;
     --frame-pad: var(--screen-line-width);
-    --gap-start: calc(var(--logo-size, 0px) * 59 / 128);
-    --gap-end: calc(var(--logo-size, 0px) * 69 / 128);
-    --gap-depth: calc(var(--frame-border) + 1px);
-
 
     position: absolute;
     z-index: 10;
+    box-sizing: border-box;
     top: var(--logo-size, 0px);
     left: var(--logo-left, 0px);
     right: calc(var(--screen-line-width) + var(--panel-side));
     bottom: var(--panel-side);
+    border: 1px solid #000;
     clip-path: inset(0 0 0 100%);
   }
-
-
-  .frame-line {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    border: var(--frame-border) solid #000;
-    clip-path: polygon(
-      0 0,
-      var(--gap-start) 0,
-      var(--gap-start) var(--gap-depth),
-      var(--gap-end) var(--gap-depth),
-      var(--gap-end) 0,
-      100% 0,
-      100% 100%,
-      0 100%
-    );
-  }
-
 
   .frame-scroll {
     position: absolute;
@@ -67,5 +42,16 @@
     padding: var(--frame-pad);
     overflow-y: auto;
     overscroll-behavior: contain;
+  }
+
+  @media (max-width: 900px) {
+    .about-frame {
+      left: calc(var(--logo-left, 0px) + var(--logo-size, 0px) * 69 / 128);
+      right: auto;
+      width: calc(
+        100vw - var(--screen-line-width) * 2
+        - var(--logo-left, 0px) - var(--logo-size, 0px) * 69 / 128
+      );
+    }
   }
 </style>
