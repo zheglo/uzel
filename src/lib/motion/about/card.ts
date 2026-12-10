@@ -381,8 +381,6 @@ export function createAboutCardTransition() {
 
     card.heading?.applyHeadroom();
 
-    card.frame.style.setProperty('--head-height', `${card.headHeight}px`);
-
     stage = 4;
     applyScale(card);
     showPhoto(card);
@@ -435,11 +433,6 @@ export function createAboutCardTransition() {
         (headingBox ? (createHeading(headingBox, item, leftPart, frame) ?? undefined) : undefined);
     }
 
-    if (card.heading) {
-      card.headingText = card.heading.querySelector<HTMLElement>('[data-heading-text]') ?? undefined;
-      card.home = taken?.home ?? measureHome(item, leftPart, frame, card.heading);
-    }
-
     active = card;
 
     const handleResize = () => {
@@ -485,8 +478,6 @@ export function createAboutCardTransition() {
         card.heading?.applyHeadroom();
         card.heading?.follow();
         headingFinal = true;
-        card.frame.style.setProperty('--head-height', `${card.headHeight}px`);
-        headingFinal = true;
         card.frame.style.setProperty('--frame-drop', `${card.frame.offsetWidth}px`);
         dropped = true;
       }
@@ -497,6 +488,7 @@ export function createAboutCardTransition() {
 
     if (isNarrow) {
       void openSequence(card, revision, taken ? PREVIEW_PLATE_LEFT : '0px', !!taken);
+      return true;
     }
 
     stage = 2;

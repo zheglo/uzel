@@ -352,6 +352,7 @@
         class="cards m-0 box-border flex h-full list-none flex-col gap-[var(--card-gap)] p-0 pb-[var(--card-side)] px-[var(--card-side)]"
       >
         {#each cards as card (card.id)}
+        <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
           <li
             data-card-id={card.id}
             class="relative h-[var(--card-height)] flex-none"
