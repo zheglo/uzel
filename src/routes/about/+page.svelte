@@ -20,6 +20,7 @@
   import { createAboutCardTransition } from '#lib/motion/about/card.ts';
   import { createLongPress } from '#lib/motion/about/long-press.ts';
   import AboutHeading from '#lib/components/AboutHeading.svelte';
+  import { watchPhotoLoad } from '#lib/motion/about/photo-loader.ts';
 
   interface Card {
     id: string;
@@ -115,6 +116,24 @@
 
   const activeCard = $derived(cards.find((card) => card.id === activeId));
 
+  $effect(() => {
+    const id = activeCard?.photo ? activeCard.id : null;
+    const box = photoBox;
+
+    if (!id || !box) return;
+
+    let stop: (() => void) | undefined;
+    let cancelled = false;
+
+    void tick().then(() => {
+      if (!cancelled) stop = watchPhotoLoad(box, id);
+    });
+
+    return () => {
+      cancelled = true;
+      stop?.();
+    };
+  });
 
   function shuffle<T>(items: readonly T[]): T[] {
     const result = [...items];
@@ -334,6 +353,19 @@
           focus={activeCard.focus}
         />
       {/if}
+
+      <svg class="photo-ring" data-photo-ring viewBox="0 0 100 100" aria-hidden="true">
+        <circle
+          cx="50"
+          cy="50"
+          r="50"
+          pathLength="1"
+          fill="none"
+          stroke="#000"
+          stroke-dasharray="1"
+          stroke-dashoffset="1"
+        />
+      </svg>
     </div>
 
     <AboutPanel bind:frame>
@@ -432,6 +464,16 @@
     width: max(0px, calc(var(--photo-space, 0px) - var(--panel-side)));
     aspect-ratio: 1;
     transform: translateX(100vw);
+  }
+
+  .photo-ring {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    pointer-events: none;
   }
 
   .cards li {

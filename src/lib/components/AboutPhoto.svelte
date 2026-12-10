@@ -14,7 +14,7 @@
 
 <button
   type="button"
-  class="m-0 block aspect-square w-full cursor-zoom-in overflow-hidden rounded-full border border-black bg-transparent p-0"
+  class="m-0 block aspect-square w-full cursor-zoom-in overflow-hidden rounded-full border border-[color:var(--photo-border,#000)] bg-transparent p-0"
   aria-label="Открыть фото полностью"
   onclick={() => dialog?.showModal()}
 >
