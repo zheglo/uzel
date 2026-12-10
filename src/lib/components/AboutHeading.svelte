@@ -10,8 +10,8 @@
 
 <div bind:this={box} class="about-heading">
   <div data-heading-text class="heading-text">
-    <h3 class="m-1 leading-[inherit]">{title}</h3>
-    <p class="m-1 font-sans font-medium leading-[inherit]">{description}</p>
+    <h3 class="mr-3 mb-0 leading-[inherit]">{title}</h3>
+    <p class="mr-3 mt-1 font-sans font-medium leading-[inherit]">{description}</p>
   </div>
 </div>
 
@@ -34,7 +34,7 @@
     justify-content: flex-end;
     align-items: baseline;
     column-gap: 0.6em;
-    row-gap: 0.25em;
+    row-gap: 0.05em;
     line-height: 1.2;
     transform: translateX(100%);
   }

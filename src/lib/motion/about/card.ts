@@ -1,5 +1,6 @@
 import { animate } from 'motion';
 import { createHeading, type Heading } from '#lib/motion/about/heading.ts';
+import { watchFrameScroll } from '#lib/motion/about/frame-scroll.ts';
 
 const DURATION = 0.6;
 const CLOSE_DURATION = 0.75;
@@ -36,6 +37,8 @@ const FRAME_SHOWN = 'translateX(0px)';
 const DROP_DURATION = 1.8;
 const DROP_EASE: [number, number, number, number] = [0.45, 0, 0.2, 1];
 const HEADING_DELAY = 0.08;
+
+const SCROLL_MOTION = { duration: 0.35, ease: EASE };
 
 interface AboutCardElements {
   panel: HTMLElement;
@@ -333,34 +336,39 @@ export function createAboutCardTransition() {
     card.frame.querySelector<HTMLElement>('[data-frame-scroll]')?.scrollTo(0, 0);
   }
 
-  async function openSequence(
-    card: ActiveCard,
-    token: number,
-    plateFrom: string,
-    textShown: boolean
-  ) {
+  async function openSequence(card: ActiveCard, token: number, fromPreview: boolean) {
+    const heading = card.heading;
+
     stage = 1;
-    applyPlate(card);
 
-    const first = [animate(card.plate, { left: [plateFrom, PLATE_LEFT] }, options)];
+    if (heading) {
+      if (!fromPreview) {
+        card.plate.style.left = PREVIEW_PLATE_LEFT;
+        heading.showText();
 
-    if (card.heading && !textShown) {
-      card.heading.showText();
-      first.push(card.heading.slideIn(options));
+        await play([
+          animate(card.plate, { left: ['0px', PREVIEW_PLATE_LEFT] }, options),
+          heading.slideIn(options, HEADING_DELAY)
+        ]);
+
+        if (token !== revision) return;
+      }
+    } else {
+      applyPlate(card);
+
+      await play([animate(card.plate, { left: ['0px', PLATE_LEFT] }, options)]);
+
+      if (token !== revision) return;
     }
-
-    await play(first);
-
-    if (token !== revision) return;
 
     stage = 2;
     applyPanel(card);
 
     card.rightPart.getAnimations().forEach((animation) => animation.cancel());
 
-    const rise = card.heading ? [card.heading.rise(options)] : [];
+    const rise = heading ? [heading.rise(options)] : [];
 
-    card.heading?.follow();
+    heading?.settle();
 
     await play([
       animate(card.panel, { clipPath: [PANEL_HIDDEN, PANEL_VISIBLE] }, options),
@@ -370,6 +378,8 @@ export function createAboutCardTransition() {
 
     if (token !== revision) return;
 
+    applyPlate(card);
+
     stage = 3;
     applyExtend(card);
     applyFrame(card);
@@ -378,12 +388,12 @@ export function createAboutCardTransition() {
       animate(card.leftPart, { width: [LEFT_WIDTH, LEFT_WIDTH_FULL] }, options),
       animate(card.rightPart, { transform: [RIGHT_HOME, RIGHT_SHIFT] }, options),
       revealFrame(card, document.documentElement.clientWidth, NARROW_FRAME_DELAY),
-      ...(card.heading ? [card.heading.headroom(options)] : [])
+      ...(heading ? [heading.headroom(options)] : [])
     ]);
 
     if (token !== revision) return;
 
-    card.heading?.applyHeadroom();
+    heading?.settleHeadroom();
 
     stage = 4;
     applyScale(card);
@@ -392,8 +402,13 @@ export function createAboutCardTransition() {
 
     await play([
       animate(card.markBox, { transform: [BOX_HOME, BOX_SCALED] }, options),
+      ...(heading ? heading.grow(options) : []),
       ...dropFrame(card)
     ]);
+
+    if (token !== revision) return;
+
+    heading?.finish();
   }
 
   function open(item: HTMLElement, elements: AboutCardElements): boolean {
@@ -458,9 +473,16 @@ export function createAboutCardTransition() {
     frameObserver.observe(frame);
     window.addEventListener('resize', handleResize);
 
+    const scroller = frame.querySelector<HTMLElement>('[data-frame-scroll]');
+    const detachScroll =
+      card.heading && scroller
+        ? watchFrameScroll(scroller, card.heading, SCROLL_MOTION, () => !closing)
+        : null;
+
     detachResize = () => {
       window.removeEventListener('resize', handleResize);
       frameObserver.disconnect();
+      detachScroll?.();
     };
 
     syncMarkBoxTop(card);
@@ -479,8 +501,8 @@ export function createAboutCardTransition() {
         applyExtend(card);
         applyScale(card);
         card.heading?.showText();
-        card.heading?.applyHeadroom();
-        card.heading?.follow();
+        card.heading?.finish();
+        headingFinal = true;
         headingFinal = true;
         card.frame.style.setProperty('--frame-drop', `${card.frame.offsetWidth}px`);
         dropped = true;
@@ -491,7 +513,7 @@ export function createAboutCardTransition() {
     }
 
     if (isNarrow) {
-      void openSequence(card, revision, taken ? PREVIEW_PLATE_LEFT : '0px', !!taken);
+      void openSequence(card, revision, !!taken);
       return true;
     }
 
