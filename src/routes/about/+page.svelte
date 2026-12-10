@@ -10,16 +10,79 @@
   // import image5 from '#lib/assets/about/card-5.webp';
   // import image6 from '#lib/assets/about/blücher_card.webp';
   // import image7 from '#lib/assets/about/card-7.webp';
+  import zhegloPhoto from '#lib/assets/about/zheglo.webp?enhanced';
+  import nikitaPhoto from '#lib/assets/about/nikita.webp?enhanced';
+  import segalPhoto from '#lib/assets/about/segal.webp?enhanced';
+  import { aboutTexts } from '#lib/content/about/about.ts';
+  import AboutPhoto from '#lib/components/AboutPhoto.svelte';
+  import type { Picture } from '#lib/types/picture.ts';
   import { createAboutCardTransition } from '#lib/motion/about/card.ts';
+  import { createLongPress } from '#lib/motion/about/long-press.ts';
+  import AboutHeading from '#lib/components/AboutHeading.svelte';
 
-  const initialCards = [
-    { id: 'card-1', title: 'Алексей Партола', description: 'графический дизайнер, художник и куратор', image: image1, imageAlt: 'Алексей Партола' },
-    { id: 'card-2', title: 'Матвей Сегал', description: 'аниматор, куратор', image: image2, imageAlt: 'Матвей Сегал' },
-    { id: 'card-3', title: 'Сергей Юрьевич Жегло', description: 'маргинальный мэтр различного дизайна', image: image3, imageAlt: 'Сергей Жегло' },
-    { id: 'card-4', title: 'Никита Скрябин', description: 'мультимедиа-художник, дизайнер и куратор', image: image4, imageAlt: 'Никита Скрябин' },
-    { id: 'card-5', title: 'Алёна Репкина', description: 'аниматор', image: '', imageAlt: '' },
-    { id: 'card-6', title: 'Юлия Блюхер', description: 'работает в разных техниках', image: '', imageAlt: '' },
-    { id: 'card-7', title: 'Заголовок 7', description: 'Описание 7', image: '', imageAlt: '' }
+  interface Card {
+    id: string;
+    title: string;
+    description: string;
+    image: string;
+    imageAlt: string;
+    photo?: Picture;
+    photoAlt?: string;
+    focus?: string;
+  }
+
+  const initialCards: Card[] = [
+    {
+      id: 'card-1',
+      title: 'Алексей Партола',
+      description: 'графический дизайнер, художник и куратор',
+      image: image1, imageAlt: 'Алексей Партола',
+    },
+    {
+      id: 'card-2',
+      title: 'Матвей Сегал',
+      description: 'аниматор-прокуратор',
+      image: image2, imageAlt: 'Матвей Сегал',
+      photo: segalPhoto,
+      photoAlt: 'Матвей Сегал работой',
+      focus: '50% 20%'
+    },
+    {
+      id: 'card-3',
+      title: 'Сергей Юрьевич Жегло',
+      description: 'маргинальный мэтр различного дизайна',
+      photoAlt: 'Жегло за работой',
+      image: image3, imageAlt: 'Сергей Жегло',
+      photo: zhegloPhoto,
+      focus: '50% 20%'
+    },
+    {
+      id: 'card-4',
+      title: 'Никита Скрябин',
+      description: 'мультимедиа-художник, дизайнер и куратор',
+      image: image4, imageAlt: 'Никита Скрябин',
+      photo: nikitaPhoto,
+      photoAlt: 'Никита Скрябин перед работой',
+      focus: '75% 40%'
+    },
+    {
+      id: 'card-5',
+      title: 'Алёна Репкина',
+      description: 'аниматор',
+      image: '', imageAlt: '',
+    },
+    {
+      id: 'card-6',
+      title: 'Юлия Блюхер',
+      description: 'работает в разных техниках',
+      image: '', imageAlt: '',
+    },
+    {
+      id: 'card-7',
+      title: 'Заголовок 7',
+      description: 'Описание 7',
+      image: '', imageAlt: '',
+    }
   ];
 
   const transition = createAboutCardTransition();
@@ -35,6 +98,20 @@
 
   let frame: HTMLElement | undefined;
 
+  let suspendedId: string | null = null;
+  let hamburgerHover = false;
+  let closeTask: Promise<void> = Promise.resolve();
+
+  let photoBox: HTMLElement | undefined;
+
+  let previewId = $state<string | null>(null);
+  let headingBox: HTMLElement | undefined;
+
+  const headingCard = $derived(
+    cards.find((card) => card.id === (activeId ?? previewId))
+  );
+
+  const activeCard = $derived(cards.find((card) => card.id === activeId));
 
   function shuffle<T>(items: readonly T[]): T[] {
     const result = [...items];
@@ -51,8 +128,10 @@
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) {
         transition.reset();
+        previewId = null;
         activeId = null;
         cards = shuffle(cards);
+        suspendedId = null;
       }
     });
 
@@ -66,19 +145,137 @@
     activeId = null;
   }
 
+  function suspendPanel() {
+    hamburgerHover = true;
+
+    if (!activeId || suspendedId) return;
+
+    suspendedId = activeId;
+    closeTask = closeCard();
+  }
+
+  async function resumePanel() {
+    hamburgerHover = false;
+
+    const id = suspendedId;
+    if (!id) return;
+    await closeTask;
+    if (hamburgerHover || suspendedId !== id) return;
+
+    suspendedId = null;
+
+    const item = document.querySelector<HTMLElement>(`[data-card-id="${id}"]`);
+    if (item) selectCard(id, item);
+  }
+
+  function isHamburger(target: EventTarget | null) {
+    return target instanceof Element && !!target.closest('[data-navigation-toggle]');
+  }
+
+  function onPointerOver(event: PointerEvent) {
+    if (event.pointerType === 'touch' || !isHamburger(event.target)) return;
+
+    suspendPanel();
+  }
+
+  function onPointerOut(event: PointerEvent) {
+    if (event.pointerType === 'touch' || !isHamburger(event.target)) return;
+    if (isHamburger(event.relatedTarget)) return;
+
+    void resumePanel();
+  }
+
+  function showPreview(id: string, item: HTMLElement) {
+    if (activeId || previewId || !leftPart || !frame) return;
+
+    if (transition.openPreview(item, { headingBox, leftPart, frame })) {
+      previewId = id;
+    }
+  }
+
+  async function hidePreview() {
+    if (!previewId) return;
+
+    await transition.closePreview();
+    previewId = null;
+  }
+
+  const longPress = createLongPress({
+    query: '(max-width: 900px)',
+    canStart: () => !activeId && !previewId,
+    onPress: showPreview
+  });
+
+  function onDocumentClick(event: MouseEvent) {
+    const target = event.target;
+    if (!isHamburger(event.target)) return;
+
+    if (previewId && !(target instanceof Element && target.closest('[data-card-id]'))) {
+      void hidePreview();
+    }
+
+    if (!isHamburger(target)) return;
+
+    const wasSuspended = suspendedId !== null;
+
+    suspendedId = null;
+
+    if (activeId && !wasSuspended) void closeCard();
+  }
+
+  function onCardClick(id: string, item: HTMLElement) {
+    if (longPress.consumeClick()) return;
+
+    if (previewId && previewId !== id) {
+      void hidePreview();
+      return;
+    }
+
+    selectCard(id, item);
+  }
+
   function selectCard(id: string, item: HTMLElement) {
     if (activeId || !panel || !frame || !markBox || !leftPart || !rightPart) return;
 
-    if (transition.open(item, { panel, frame, markBox, leftPart, rightPart })) {
+    const elements = { panel, frame, markBox, leftPart, rightPart, photo: photoBox, heading: headingBox };
+
+    if (transition.open(item, elements)) {
       activeId = id;
+      previewId = null;
     }
   }
+
+  function closeWhenLeaving(section: HTMLElement) {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.intersectionRatio < 0.98) {
+          suspendedId = null;
+
+          if (activeId) void closeCard();
+          if (previewId) void hidePreview();
+        }
+      },
+      { threshold: [0.98] },
+
+    );
+
+    observer.observe(section);
+
+    return () => observer.disconnect();
+  }
 </script>
+
+<svelte:document
+  onpointerover={onPointerOver}
+  onpointerout={onPointerOut}
+  onclick={onDocumentClick}
+/>
 
 <section
   id="about"
   class="about relative h-dvh overflow-hidden"
   {@attach shuffleWhenHidden}
+  {@attach closeWhenLeaving}
 >
   <div bind:this={leftPart} class="absolute inset-y-0 left-0 w-[60%] bg-[#D0D3D0]">
     <AboutIntro>
@@ -93,7 +290,6 @@
         Svelte отвечает за рендеринг UI-компонентов. Вы можете комбинировать эти компоненты и отрисовывать целые страницы, используя только Svelte, но для создания полноценного приложения Svelte недостаточно.
         SvelteKit помогает разрабатывать веб-приложения, следуя современным практикам и предлагая решения для
       </p>
-
     </AboutIntro>
 
     <div
@@ -102,13 +298,27 @@
       style="top: var(--cards-top); clip-path: inset(0 0 0 100%);"
     ></div>
 
-    <AboutPanel
-      bind:frame
-    >
-      <p class="mt-[var(--screen-line-width)]">
-        <!-- текст карточки -->
-      </p>
+    <div bind:this={photoBox} class="about-photo" inert>
+      {#if activeCard?.photo}
+        <AboutPhoto
+          src={activeCard.photo}
+          alt={activeCard.photoAlt ?? activeCard.imageAlt}
+          focus={activeCard.focus}
+        />
+      {/if}
+    </div>
+
+    <AboutPanel bind:frame>
+      {#each aboutTexts[activeCard?.id ?? ''] ?? [] as paragraph, index (index)}
+        <p>{paragraph}</p>
+      {/each}
     </AboutPanel>
+
+    <AboutHeading
+      bind:box={headingBox}
+      title={headingCard?.title}
+      description={headingCard?.description}
+    />
 
     <div
       class="pointer-events-none absolute inset-y-0 right-0 w-[var(--screen-line-width)] bg-black"
@@ -143,8 +353,10 @@
       >
         {#each cards as card (card.id)}
           <li
+            data-card-id={card.id}
             class="relative h-[var(--card-height)] flex-none"
-            onclick={(event) => selectCard(card.id, event.currentTarget)}
+            onclick={(event) => onCardClick(card.id, event.currentTarget)}
+            {@attach longPress.attach(card.id)}
           >
             <div data-card-shell class="absolute inset-y-0 right-0 left-0">
               <div
@@ -183,7 +395,26 @@
     --cards-bar: calc(var(--hamburger-size) / 9);
   }
 
+  .about-photo {
+    position: absolute;
+    z-index: 0;
+    top: var(--photo-top, 0px);
+    left: var(--panel-side);
+    width: max(0px, calc(var(--photo-space, 0px) - var(--panel-side)));
+    aspect-ratio: 1;
+    transform: translateX(100vw);
+  }
+
   .cards li {
     --head-room: max(0px, calc(var(--card-gap) - var(--cards-space)));
+    -webkit-touch-callout: none;
+    user-select: none;
+  }
+
+  @media (max-width: 900px) {
+    .about-photo {
+      left: var(--photo-left, 0px);
+      width: var(--photo-size, 0px);
+    }
   }
 </style>

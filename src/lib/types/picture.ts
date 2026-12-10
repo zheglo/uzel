@@ -1,0 +1,1 @@
+export type Picture = typeof import('#lib/assets/about/partola.webp?enhanced').default;

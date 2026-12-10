@@ -4,10 +4,10 @@
     description: string;
     image: string;
     imageAlt: string;
+    align?: 'left' | 'right';
   }
 
-
-  let { title, description, image, imageAlt }: Props = $props();
+    let { title, description, image, imageAlt, align = 'left' }: Props = $props();
 </script>
 
 
@@ -24,8 +24,9 @@
     />
   </div>
 
-
-  <div class="card-text min-w-0 flex-1">
+  <div
+    class="card-text min-w-0 flex-1 {align === 'right' ? 'justify-end text-right' : 'justify-start text-left'}"
+  >
     <h3 class="card-title m-0">{title}</h3>
     <p class="font-sans font-medium card-description m-0">{description}</p>
   </div>
@@ -50,7 +51,6 @@
     );
   }
 
-
   .card-text {
     display: flex;
     flex-wrap: wrap;
@@ -60,20 +60,28 @@
     line-height: 1.2;
   }
 
-
   .card-title,
   .card-description {
     line-height: inherit;
   }
-
 
   .card-title {
     flex: none;
     max-width: 100%;
   }
 
-
   .card-description {
     min-width: 0;
+  }
+
+  .card-reveal {
+    display: contents;
+    width: 60vw;
+  }
+
+  @media (max-width: 900px) {
+    .card-text {
+      visibility: hidden;
+    }
   }
 </style>

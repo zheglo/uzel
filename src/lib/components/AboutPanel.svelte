@@ -14,7 +14,7 @@
 
 
 <div bind:this={frame} {@attach followLogo} class="about-frame" inert>
-  <div data-frame-scroll class="frame-scroll text-right">
+  <div data-frame-scroll class="frame-scroll text-left text-pretty text-ellipsis">
     {@render children?.()}
   </div>
 </div>
@@ -22,26 +22,38 @@
 
 <style>
   .about-frame {
+    --frame-border: 1px;
     --frame-pad: var(--screen-line-width);
 
     position: absolute;
-    z-index: 10;
     box-sizing: border-box;
-    top: var(--logo-size, 0px);
+    background: #fff;
+    top: calc(var(--logo-size, 0px) - var(--frame-border) + var(--frame-drop, 0px));
     left: var(--logo-left, 0px);
     right: calc(var(--screen-line-width) + var(--panel-side));
     bottom: var(--panel-side);
-    border: 1px solid #000;
-    clip-path: inset(0 0 0 100%);
+    border: var(--frame-border) solid #000;
+    transform: translateX(100vw);
   }
 
   .frame-scroll {
     position: absolute;
-    inset: 0;
+    top: var(--head-height, 0px);
+    left: 0;
+    right: 0;
+    bottom: 0;
     box-sizing: border-box;
     padding: var(--frame-pad);
     overflow-y: auto;
     overscroll-behavior: contain;
+  }
+
+  .frame-scroll :global(p) {
+    margin: 0;
+  }
+
+  .frame-scroll :global(p + p) {
+    margin-top: 0.6em;
   }
 
   @media (max-width: 900px) {
