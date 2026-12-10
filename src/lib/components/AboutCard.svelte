@@ -60,15 +60,6 @@
     line-height: 1.2;
   }
 
-  .card-title {
-    flex: none;
-    max-width: 100%;
-  }
-
-  .card-description {
-    min-width: 0;
-  }
-
   @media (max-width: 900px) {
     .card-text {
       visibility: hidden;

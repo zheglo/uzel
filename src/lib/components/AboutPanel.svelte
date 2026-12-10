@@ -2,23 +2,19 @@
   import type { Snippet } from 'svelte';
   import { followLogo } from '#lib/motion/about/follow-logo.ts';
 
-
   interface Props {
     frame?: HTMLElement;
     children?: Snippet;
   }
 
-
   let { frame = $bindable(), children }: Props = $props();
 </script>
-
 
 <div bind:this={frame} {@attach followLogo} class="about-frame" inert>
   <div data-frame-scroll class="frame-scroll text-left text-pretty text-ellipsis">
     {@render children?.()}
   </div>
 </div>
-
 
 <style>
   .about-frame {

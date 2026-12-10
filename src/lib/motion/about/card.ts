@@ -33,7 +33,8 @@ const PHOTO_DELAY = FRAME_DELAY + 0.06;
 const FRAME_HIDDEN = 'translateX(100vw)';
 const FRAME_SHOWN = 'translateX(0px)';
 
-const DROP_DURATION = 1.2;
+const DROP_DURATION = 1.8;
+const DROP_EASE: [number, number, number, number] = [0.45, 0, 0.2, 1];
 const HEADING_DELAY = 0.08;
 
 interface AboutCardElements {
@@ -212,15 +213,18 @@ export function createAboutCardTransition() {
     const size = card.frame.offsetWidth;
     if (!card.photo || size === 0) return [];
 
-    dropped = true;
+    const token = revision;
+    const animation = animate(
+      card.frame,
+      { '--frame-drop': ['0px', `${size}px`] },
+      { duration: DROP_DURATION, ease: DROP_EASE }
+    );
 
-    return [
-      animate(
-        card.frame,
-        { '--frame-drop': ['0px', `${size}px`] },
-        { duration: DROP_DURATION, ease: EASE }
-      )
-    ];
+    void animation.then(() => {
+      if (token === revision && active === card && !closing) dropped = true;
+    });
+
+    return [animation];
   }
 
   function showPhoto(card: ActiveCard) {

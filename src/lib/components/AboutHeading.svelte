@@ -10,8 +10,8 @@
 
 <div bind:this={box} class="about-heading">
   <div data-heading-text class="heading-text">
-    <h3 class="leading-[inherit] m-2">{title}</h3>
-    <p class="font-sans font-medium leading-[inherit] m-2">{description}</p>
+    <h3 class="m-1 leading-[inherit]">{title}</h3>
+    <p class="m-1 font-sans font-medium leading-[inherit]">{description}</p>
   </div>
 </div>
 
@@ -20,15 +20,23 @@
     display: none;
     position: absolute;
     z-index: 40;
+    box-sizing: border-box;
+    padding-right: 0.75em;
     overflow: hidden;
     pointer-events: none;
     text-align: right;
+    font-size: clamp(12px, calc(100vw * 18 / 1024), 18px);
   }
 
   .heading-text {
-    transform: translateX(100%);
-    font-size: clamp(12px, calc(100vw * 18 / 1024), 18px);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: baseline;
+    column-gap: 0.6em;
+    row-gap: 0.25em;
     line-height: 1.2;
+    transform: translateX(100%);
   }
 
   @media (max-width: 900px) {
