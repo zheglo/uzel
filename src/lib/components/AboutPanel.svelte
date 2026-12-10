@@ -42,6 +42,7 @@
     padding: var(--frame-pad);
     overflow-y: auto;
     overscroll-behavior: contain;
+    scrollbar-width: none;
   }
 
   .frame-scroll :global(p) {

@@ -1,5 +1,6 @@
 <script lang="ts">
   import AboutCard from '#lib/components/AboutCard.svelte';
+  import { tick } from 'svelte';
   import closeIcon from '#lib/assets/close_b.svg';
   import AboutIntro from '#lib/components/AboutIntro.svelte';
   import AboutPanel from '#lib/components/AboutPanel.svelte';
@@ -107,11 +108,13 @@
   let previewId = $state<string | null>(null);
   let headingBox = $state<HTMLElement>();
 
-  const headingCard = $derived(
-    cards.find((card) => card.id === (activeId ?? previewId))
-  );
+  let headingId = $state<string | null>(null);
+  let opening = false;
+
+  const headingCard = $derived(cards.find((card) => card.id === headingId));
 
   const activeCard = $derived(cards.find((card) => card.id === activeId));
+
 
   function shuffle<T>(items: readonly T[]): T[] {
     const result = [...items];
@@ -143,6 +146,7 @@
   async function closeCard() {
     await transition.close();
     activeId = null;
+    headingId = null;
   }
 
   function suspendPanel() {
@@ -185,12 +189,19 @@
     void resumePanel();
   }
 
-  function showPreview(id: string, item: HTMLElement) {
-    if (activeId || previewId || !leftPart || !frame) return;
+  async function showPreview(id: string, item: HTMLElement) {
+    if (activeId || previewId || opening || !leftPart || !frame) return;
 
-    if (transition.openPreview(item, { headingBox, leftPart, frame })) {
-      previewId = id;
-    }
+    opening = true;
+    headingId = id;
+    await tick();
+
+    const ok = transition.openPreview(item, { headingBox, leftPart, frame });
+
+    opening = false;
+
+    if (ok) previewId = id;
+    else headingId = null;
   }
 
   async function hidePreview() {
@@ -198,6 +209,7 @@
 
     await transition.closePreview();
     previewId = null;
+    headingId = null;
   }
 
   const longPress = createLongPress({
@@ -234,14 +246,30 @@
     selectCard(id, item);
   }
 
-  function selectCard(id: string, item: HTMLElement) {
-    if (activeId || !panel || !frame || !markBox || !leftPart || !rightPart) return;
+  async function selectCard(id: string, item: HTMLElement) {
+    if (activeId || opening || !panel || !frame || !markBox || !leftPart || !rightPart) return;
 
-    const elements = { panel, frame, markBox, leftPart, rightPart, photo: photoBox, heading: headingBox };
+    opening = true;
+    headingId = id;
+    await tick();
 
-    if (transition.open(item, elements)) {
+    const ok = transition.open(item, {
+      panel,
+      frame,
+      markBox,
+      leftPart,
+      rightPart,
+      photo: photoBox,
+      headingBox
+    });
+
+    opening = false;
+
+    if (ok) {
       activeId = id;
       previewId = null;
+    } else if (!previewId) {
+      headingId = null;
     }
   }
 

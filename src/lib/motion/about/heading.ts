@@ -126,13 +126,13 @@ export function createHeading(
     headroom(motion) {
       return animate(
         frame,
-        { '--head-height': ['0px', `${height * scale()}px`] },
+        { '--head-height': ['0px', `${box.offsetHeight * scale()}px`] },
         motion
       );
     },
 
     applyHeadroom() {
-      frame.style.setProperty('--head-height', `${height * scale()}px`);
+      frame.style.setProperty('--head-height', `${box.offsetHeight * scale()}px`);
     },
 
     clear() {
