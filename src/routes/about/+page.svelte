@@ -96,7 +96,7 @@
   let leftPart: HTMLElement | undefined;
   let rightPart: HTMLElement | undefined;
 
-  let frame: HTMLElement | undefined;
+  let frame = $state<HTMLElement>();
 
   let suspendedId: string | null = null;
   let hamburgerHover = false;
@@ -105,7 +105,7 @@
   let photoBox: HTMLElement | undefined;
 
   let previewId = $state<string | null>(null);
-  let headingBox: HTMLElement | undefined;
+  let headingBox = $state<HTMLElement>();
 
   const headingCard = $derived(
     cards.find((card) => card.id === (activeId ?? previewId))

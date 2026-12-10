@@ -74,11 +74,6 @@
     min-width: 0;
   }
 
-  .card-reveal {
-    display: contents;
-    width: 60vw;
-  }
-
   @media (max-width: 900px) {
     .card-text {
       visibility: hidden;

@@ -43,7 +43,6 @@ interface AboutCardElements {
   leftPart: HTMLElement;
   rightPart: HTMLElement;
   photo?: HTMLElement;
-  heading?: HTMLElement;
   headingBox?: HTMLElement;
 }
 
@@ -52,9 +51,6 @@ interface ActiveCard extends AboutCardElements {
   shell: HTMLElement;
   plate: HTMLElement;
   mark: HTMLElement;
-  headingText?: HTMLElement;
-  home?: HeadingHome;
-  headHeight: number;
   heading?: Heading;
 }
 
@@ -77,6 +73,7 @@ export function createAboutCardTransition() {
   let stage: Stage = 0;
   let revision = 0;
   let dropped = false;
+  let headingFinal = false;
   let detachResize: (() => void) | null = null;
 
   const animations: Array<{ cancel: () => void }> = [];
@@ -377,7 +374,6 @@ export function createAboutCardTransition() {
       animate(card.leftPart, { width: [LEFT_WIDTH, LEFT_WIDTH_FULL] }, options),
       animate(card.rightPart, { transform: [RIGHT_HOME, RIGHT_SHIFT] }, options),
       revealFrame(card, document.documentElement.clientWidth, NARROW_FRAME_DELAY),
-      ...headroom(card),
       ...(card.heading ? [card.heading.headroom(options)] : [])
     ]);
 
@@ -430,17 +426,13 @@ export function createAboutCardTransition() {
       leftPart,
       rightPart,
       photo,
-      heading: narrow() ? heading : undefined,
-      headingText: undefined,
-      home: undefined,
-      headHeight: 0,
       heading: undefined
     };
 
     if (narrow()) {
       card.heading =
         taken?.heading ??
-        (headingBox ? createHeading(headingBox, item, leftPart, frame) ?? undefined : undefined);
+        (headingBox ? (createHeading(headingBox, item, leftPart, frame) ?? undefined) : undefined);
     }
 
     if (card.heading) {
@@ -493,10 +485,7 @@ export function createAboutCardTransition() {
         card.heading?.applyHeadroom();
         card.heading?.follow();
         headingFinal = true;
-        if (card.headingText) card.headingText.style.transform = HEADING_SHOWN;
-        card.headHeight = card.heading?.offsetHeight ?? 0;
         card.frame.style.setProperty('--head-height', `${card.headHeight}px`);
-        placeHeadingFinal(card);
         headingFinal = true;
         card.frame.style.setProperty('--frame-drop', `${card.frame.offsetWidth}px`);
         dropped = true;
