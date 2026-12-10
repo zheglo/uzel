@@ -27,8 +27,8 @@
   <div
     class="card-text min-w-0 flex-1 {align === 'right' ? 'justify-end text-right' : 'justify-start text-left'}"
   >
-    <h3 class="card-title m-0">{title}</h3>
-    <p class="font-sans font-medium card-description m-0">{description}</p>
+    <h3 class="leading-[inherit] m-1">{title}</h3>
+    <p class="leading-[inherit] font-sans font-medium m-1">{description}</p>
   </div>
 </article>
 
@@ -58,11 +58,6 @@
     column-gap: 0.6em;
     row-gap: var(--card-text-gap);
     line-height: 1.2;
-  }
-
-  .card-title,
-  .card-description {
-    line-height: inherit;
   }
 
   .card-title {
