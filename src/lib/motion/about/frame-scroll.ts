@@ -1,11 +1,15 @@
-import type { Heading, HeadingAnimation, Motion } from '#lib/motion/about/heading.ts';
+import type { HeadingAnimation } from '#lib/motion/about/heading.ts';
 
 const THRESHOLD = 8;
 
+interface Actions {
+  hide: () => HeadingAnimation[];
+  show: () => HeadingAnimation[];
+}
+
 export function watchFrameScroll(
   scroller: HTMLElement,
-  heading: Heading,
-  motion: Motion,
+  actions: Actions,
   canRun: () => boolean
 ) {
   let last = scroller.scrollTop;
@@ -49,10 +53,10 @@ export function watchFrameScroll(
 
     if (travel > THRESHOLD) {
       travel = 0;
-      void run(heading.conceal(motion));
+      void run(actions.hide());
     } else if (travel < -THRESHOLD || top <= 0) {
       travel = 0;
-      void run(heading.reveal(motion));
+      void run(actions.show());
     }
   }
 

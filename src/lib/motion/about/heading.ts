@@ -75,6 +75,7 @@ export function createHeading(
 
   let grown = false;
   let hidden = false;
+  let moving = false;
 
   // Приводит слой и отступ в рамке к текущему состоянию.
   function sync() {
@@ -91,7 +92,7 @@ export function createHeading(
     box.style.top = `${point.top}px`;
     box.style.left = `${point.left}px`;
 
-    if (grown) sync();
+    if (grown && !moving) sync();
   }
 
   return {
@@ -180,7 +181,12 @@ export function createHeading(
         motion
       );
 
-      void slide.then(sync);
+      moving = true;
+
+      void slide.then(() => {
+        moving = false;
+        sync();
+      });
 
       return [
         slide,
@@ -208,7 +214,12 @@ export function createHeading(
         motion
       );
 
-      void slide.then(sync);
+      moving = true;
+
+      void slide.then(() => {
+        moving = false;
+        sync();
+      });
 
       return [
         slide,
@@ -221,6 +232,7 @@ export function createHeading(
       const wasHidden = hidden;
 
       grown = false;
+      moving = false;
       hidden = false;
 
       return animate(

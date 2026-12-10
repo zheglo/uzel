@@ -43,6 +43,11 @@
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .frame-scroll::-webkit-scrollbar {
+    display: none;
   }
 
   .frame-scroll :global(p) {

@@ -77,6 +77,7 @@ export function createAboutCardTransition() {
   let stage: Stage = 0;
   let revision = 0;
   let dropped = false;
+  let collapsed = false;
   let headingFinal = false;
   let detachResize: (() => void) | null = null;
 
@@ -230,6 +231,86 @@ export function createAboutCardTransition() {
     return [animation];
   }
 
+  function collapse(card: ActiveCard) {
+  if (!dropped || collapsed) return [];
+
+  const size = currentDrop(card);
+
+  if (size === 0) return [];
+
+  collapsed = true;
+  dropped = false;
+
+  const rise = animate(
+    card.frame,
+    { '--frame-drop': [`${size}px`, '0px'] },
+    SCROLL_MOTION
+  );
+
+  const list = [rise, ...(card.heading?.conceal(SCROLL_MOTION) ?? [])];
+
+  if (card.photo) {
+    const photo = card.photo;
+
+    list.push(
+      animate(
+        photo,
+        { transform: ['translateY(0px)', `translateY(${-size}px)`], opacity: [1, 0] },
+        SCROLL_MOTION
+      )
+    );
+
+    void rise.then(() => {
+      if (!collapsed) return;
+
+      photo.style.transform = `translateY(${-size}px)`;
+      photo.style.opacity = '0';
+    });
+  }
+
+    void rise.then(() => {
+      if (collapsed) card.frame.style.setProperty('--frame-drop', '0px');
+    });
+
+    return list;
+  }
+
+  function expand(card: ActiveCard) {
+    if (!collapsed) return [];
+
+    const size = card.frame.offsetWidth;
+
+    collapsed = false;
+
+    const drop = animate(
+      card.frame,
+      { '--frame-drop': ['0px', `${size}px`] },
+      SCROLL_MOTION
+    );
+
+    const list = [drop, ...(card.heading?.reveal(SCROLL_MOTION) ?? [])];
+
+    if (card.photo) {
+      list.push(
+        animate(
+          card.photo,
+          { transform: [`translateY(${-size}px)`, 'translateY(0px)'], opacity: [0, 1] },
+          SCROLL_MOTION
+        )
+      );
+    }
+
+    void drop.then(() => {
+      if (collapsed || active !== card || closing) return;
+
+      card.photo?.style.setProperty('transform', FRAME_SHOWN);
+      card.photo?.style.removeProperty('opacity');
+      dropped = true;
+    });
+
+    return list;
+  }
+
   function showPhoto(card: ActiveCard) {
     const photo = card.photo;
     if (!photo) return;
@@ -334,6 +415,7 @@ export function createAboutCardTransition() {
     card.frame.style.transform = FRAME_HIDDEN;
     card.frame.inert = true;
     card.frame.querySelector<HTMLElement>('[data-frame-scroll]')?.scrollTo(0, 0);
+    collapsed = false;
   }
 
   async function openSequence(card: ActiveCard, token: number, fromPreview: boolean) {
@@ -475,8 +557,12 @@ export function createAboutCardTransition() {
 
     const scroller = frame.querySelector<HTMLElement>('[data-frame-scroll]');
     const detachScroll =
-      card.heading && scroller
-        ? watchFrameScroll(scroller, card.heading, SCROLL_MOTION, () => !closing)
+      scroller && !reducedMotion()
+        ? watchFrameScroll(
+            scroller,
+            { hide: () => collapse(card), show: () => expand(card) },
+            () => !closing
+          )
         : null;
 
     detachResize = () => {
