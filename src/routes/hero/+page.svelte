@@ -1,43 +1,14 @@
 <script lang="ts">
 	import { createHeroIntro } from '#lib/motion/hero/intro.ts';
 	import exclamatory from '#lib/assets/hero/exclamatory.svg';
-	import heroText1 from '#lib/assets/hero/heroText1.svg';
-	import heroText2 from '#lib/assets/hero/heroText2.svg';
-	import heroText3 from '#lib/assets/hero/heroText3.svg';
-	import heroText4 from '#lib/assets/hero/heroText4.svg';
-	import heroText5 from '#lib/assets/hero/heroText5.svg';
-	import heroText6 from '#lib/assets/hero/heroText6.svg';
-	import heroText7 from '#lib/assets/hero/heroText7.svg';
-	import heroText8 from '#lib/assets/hero/heroText8.svg';
-	import heroText9 from '#lib/assets/hero/heroText9.svg';
-	import heroText10 from '#lib/assets/hero/heroText10.svg';
-	import heroText11 from '#lib/assets/hero/heroText11.svg';
+	import ThemeSwitch from '#lib/components/ThemeSwitch.svelte';
+	import HeroSkull from '#lib/components/HeroSkull.svelte';
 	import { getContext } from 'svelte';
-	import heroTextRight1 from '#lib/assets/hero/heroTextRight1.svg';
-	import heroTextRight2 from '#lib/assets/hero/heroTextRight2.svg';
-	import heroTextRight3 from '#lib/assets/hero/heroTextRight3.svg';
 
 	import {
 		navigationIntroKey,
 		type NavigationIntroState
 	} from '#lib/motion/navigation/context.ts';
-
-	const heroTextRows = [
-		[heroText1],
-		[heroText2],
-		[heroText3, heroText4],
-		[heroText5],
-		[heroText6, heroText7],
-		[heroText8],
-		[heroText9],
-		[heroText10],
-		[heroText11]
-	];
-	const rightTexts = [
-		{ src: heroTextRight1, width: 535 },
-		{ src: heroTextRight2, width: 163 },
-		{ src: heroTextRight3, width: 421 }
-	];
 
 	let progress = $state(0);
 	let moveProgress = $state(0);
@@ -157,27 +128,14 @@
 	{@attach trackHeroVisibility}
 >
 	<div
-		class="hero-left absolute inset-y-0 left-0 w-[60%] bg-[#D0D3D0]"
+		class="hero-left absolute inset-y-0 left-0 w-[60%] bg-[var(--surface)]"
 		style:opacity={progress}
 	>
-		<div class="hero-text-wrapper">
-			{#each heroTextRows as row, rowIndex (rowIndex)}
-				<div class="hero-text-row">
-					{#each row as src (src)}
-						<img
-							class="hero-text-word"
-							{src}
-							alt=""
-							draggable="false"
-						/>
-					{/each}
-				</div>
-			{/each}
-		</div>
+		<HeroSkull loading={loadingProgress} />
 	</div>
 
 	<div
-		class="absolute inset-y-0 right-0 w-[40%] bg-[#D0D3D0]"
+		class="absolute inset-y-0 right-0 w-[40%] bg-[var(--surface)]"
 		style:opacity={progress}
 		aria-hidden="true"
 	></div>
@@ -190,21 +148,15 @@
 		<div
 			class="absolute left-1/2 top-[40%] flex w-[min(430px,36vw)] -translate-x-1/2 -translate-y-1/2 flex-col gap-[min(58px,calc(36vw*58/430))]"
 		>
-			{#each rightTexts as item (item.src)}
-				<div class="relative aspect-[430/58] w-full flex-none">
-					<img
-						class="absolute left-1/2 top-1/2 block h-auto max-w-none -translate-x-1/2 -translate-y-1/2"
-						style:width={`${(item.width / 430) * 100}%`}
-						src={item.src}
-						alt=""
-						draggable="false"
-					/>
-				</div>
-			{/each}
 		</div>
 	</div>
 
 	<div class="composition" aria-hidden="true">
+		<div
+			class="line"
+			data-hero-line
+			style:transform={`scaleY(${progress})`}
+		></div>
 		<div
 			class="line"
 			style:transform={`scaleY(${progress})`}
@@ -297,6 +249,10 @@
 			{/if}
 		</div>
 	</div>
+
+	<div style:opacity={progress} inert={progress < 1}>
+    <ThemeSwitch />
+  </div>
 </section>
 
 <style>
@@ -409,53 +365,6 @@
 		container-type: inline-size;
 	}
 
-	.hero-text-wrapper {
-		position: absolute;
-		top: 4%;
-		bottom: calc(
-			5% + var(--hero-logo-height) + var(--hero-text-logo-gap)
-		);
-		left: 50%;
-
-		width: min(1150px, 90%);
-		transform: translateX(-50%);
-
-		container-type: size;
-
-		display: flex;
-		flex-direction: column;
-		justify-content: space-between;
-		gap: 0;
-	}
-
-	.hero-text-row {
-		display: flex;
-		flex: none;
-
-		/*
-		* Исходная пропорция: высота строки 116 при ширине стены 1150.
-		* Второе значение не позволяет девяти строкам
-		* превысить доступную высоту.
-		*/
-		height: min(
-			calc(100cqw * 116 / 1150),
-			calc(100cqh / 9)
-		);
-
-		min-height: 0;
-		justify-content: flex-end;
-		align-items: stretch;
-		gap: 0;
-	}
-
-	.hero-text-word {
-		display: block;
-		flex: none;
-		width: auto;
-		height: 100%;
-		max-width: none;
-	}
-
 	@media (max-width: 600px) and (orientation: portrait) {
 
 		.composition {
@@ -469,24 +378,6 @@
 			* Используется для отступа текста над лого.
 			*/
 			--hero-logo-height: calc(60vw * 196 / 902);
-		}
-
-		.hero-text-row {
-			display: contents;
-		}
-
-		.hero-text-word {
-			align-self: flex-end;
-
-			height: min(
-				calc(100cqw * 116 / 1150 * 1.3),
-				calc(100cqh / 11)
-			);
-
-			width: auto;
-			max-width: 100%;
-			object-fit: contain;
-			object-position: right center;
 		}
 	}
 </style>

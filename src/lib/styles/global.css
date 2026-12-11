@@ -54,6 +54,16 @@ textarea {
 :root {
   --screen-split: 60%;
   --screen-line-width: min(32px, 1.25vw);
+  --surface: #d0d3d0;
+}
+:root[data-theme='gold'] {
+  --surface: #dbb333;
+}
+
+@property --reveal {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
 }
 
 @media (max-width: 600px) {

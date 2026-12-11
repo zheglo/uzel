@@ -1,10 +1,10 @@
 <script lang="ts">
   import { getContext } from 'svelte';
-
   import nav1 from '#lib/assets/navigation/nav1.svg';
   import nav2 from '#lib/assets/navigation/nav2.svg';
   import nav3 from '#lib/assets/navigation/nav3.svg';
   import nav4 from '#lib/assets/navigation/nav4.svg';
+  import { trackPointer } from '#lib/motion/navigation/pointer-glow.ts';
 
   import {
     createSectionTransition
@@ -41,6 +41,8 @@
 
 <nav
   class="pointer-events-none fixed inset-y-0 right-0 z-50 w-[40%] [container-type:inline-size]"
+  class:on-hero={navigationIntro.heroVisible}
+  class:is-leaving={selectedHref !== null}
   aria-label="Основная навигация"
   {@attach sectionTransition}
 >
@@ -65,6 +67,7 @@
         <div
           data-navigation-slot
           class="navigation-slot aspect-[430/58] w-full flex-none"
+          style:--letters={`url("${item.src}")`}
         >
           <a
             class="navigation-underlay"
@@ -84,6 +87,7 @@
             class:is-selected={selectedHref === item.href}
             href={item.href}
             aria-label={item.label}
+            {@attach trackPointer}
             onclick={() => {
               selectedHref = item.href;
             }}
@@ -169,9 +173,52 @@
   .navigation-heading-letters {
     position: absolute;
     inset: 0;
-    background-color: #d0d3d0;
+    background-color: var(--surface);
     mask-repeat: no-repeat;
     mask-size: 100% 100%;
+  }
+
+  .on-hero .navigation-clip::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      circle at var(--mx, 50%) var(--my, 50%),
+      #c1272d 0,
+      #c1272d calc(var(--reveal) * 0.6),
+      #fff var(--reveal)
+    );
+    mask-image: linear-gradient(#000 0 0), var(--letters);
+    mask-size: 100% 100%;
+    mask-repeat: no-repeat;
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    transition: --reveal 0.6s ease-out;
+  }
+
+  .on-hero .navigation-clip {
+    background-color: transparent;
+  }
+
+  .on-hero .navigation-link:hover .navigation-clip::before {
+    --reveal: 120cqw;
+  }
+
+  .on-hero.is-leaving .navigation-link:hover .navigation-clip::before {
+    --reveal: 0px;
+    transition-duration: 0.15s;
+  }
+
+  .on-hero .navigation-link:hover .navigation-letters {
+    background-color: transparent;
+  }
+
+  .on-hero .navigation-letters {
+    background-color: transparent;
+  }
+
+  .on-hero .navigation-underlay {
+    visibility: hidden;
   }
 
   .navigation-link:hover .navigation-letters {

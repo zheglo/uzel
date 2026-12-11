@@ -41,7 +41,7 @@
       description: 'графический дизайнер, художник и куратор',
       image: image1, imageAlt: 'Алексей Партола',
       photo: partolaPhoto,
-      photoAlt: 'Партола после работоы',
+      photoAlt: '',
       focus: '50% 20%'
     },
     {
@@ -50,14 +50,14 @@
       description: 'аниматор-прокуратор',
       image: image2, imageAlt: 'Матвей Сегал',
       photo: segalPhoto,
-      photoAlt: 'Матвей Сегал под работой',
+      photoAlt: '',
       focus: '50% 20%'
     },
     {
       id: 'card-3',
       title: 'Сергей Юрьевич Жегло',
       description: 'маргинальный мэтр различного дизайна',
-      photoAlt: 'Жегло за работой',
+      photoAlt: '',
       image: image3, imageAlt: 'Сергей Жегло',
       photo: zhegloPhoto,
       focus: '50% 20%'
@@ -68,7 +68,7 @@
       description: 'мультимедиа-художник, дизайнер и куратор',
       image: image4, imageAlt: 'Никита Скрябин',
       photo: nikitaPhoto,
-      photoAlt: 'Никита Скрябин перед работой',
+      photoAlt: '',
       focus: '75% 40%'
     },
     {
@@ -328,7 +328,7 @@
   {@attach shuffleWhenHidden}
   {@attach closeWhenLeaving}
 >
-  <div bind:this={leftPart} class="absolute inset-y-0 left-0 w-[60%] bg-[#D0D3D0]">
+  <div bind:this={leftPart} class="absolute inset-y-0 left-0 w-[60%] bg-[var(--surface)]">
     <AboutIntro>
       <p>
         SvelteKit — это фреймворк для быстрой разработки надежных и производительных веб-приложений с использованием Svelte. Если вы переходите с React, SvelteKit похож на Next. Если вы переходите с Vue, SvelteKit похож на Nuxt.
@@ -407,7 +407,7 @@
     </div>
   </div>
 
-  <div bind:this={rightPart} class="absolute inset-y-0 right-0 z-0 w-[40%] bg-[#D0D3D0]">
+  <div bind:this={rightPart} class="absolute inset-y-0 right-0 z-0 w-[40%] bg-[var(--surface)]">
     <div
       class="absolute inset-x-0 bottom-0 [container-type:inline-size]"
       style="top: var(--cards-top);"
