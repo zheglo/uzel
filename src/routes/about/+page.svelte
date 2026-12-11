@@ -12,6 +12,7 @@
   // import image6 from '#lib/assets/about/blücher_card.webp';
   // import image7 from '#lib/assets/about/card-7.webp';
   import zhegloPhoto from '#lib/assets/about/zheglo.webp?enhanced';
+  import partolaPhoto from '#lib/assets/about/partola.webp?enhanced';
   import nikitaPhoto from '#lib/assets/about/nikita.webp?enhanced';
   import segalPhoto from '#lib/assets/about/segal.webp?enhanced';
   import { aboutTexts } from '#lib/content/about/about.ts';
@@ -39,6 +40,9 @@
       title: 'Алексей Партола',
       description: 'графический дизайнер, художник и куратор',
       image: image1, imageAlt: 'Алексей Партола',
+      photo: partolaPhoto,
+      photoAlt: 'Партола после работоы',
+      focus: '50% 20%'
     },
     {
       id: 'card-2',
@@ -46,7 +50,7 @@
       description: 'аниматор-прокуратор',
       image: image2, imageAlt: 'Матвей Сегал',
       photo: segalPhoto,
-      photoAlt: 'Матвей Сегал работой',
+      photoAlt: 'Матвей Сегал под работой',
       focus: '50% 20%'
     },
     {
