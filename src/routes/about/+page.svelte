@@ -64,7 +64,7 @@
     },
     {
       id: 'card-4',
-      title: 'Никита Скрябин',
+      title: 'Никита К. Скрябин',
       description: 'мультимедиа-художник, дизайнер и куратор',
       image: image4, imageAlt: 'Никита Скрябин',
       photo: nikitaPhoto,
