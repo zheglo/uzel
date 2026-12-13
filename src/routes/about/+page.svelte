@@ -74,7 +74,7 @@
     {
       id: 'card-5',
       title: 'Алёна Репкина',
-      description: 'аниматор',
+      description: 'иллюстратор, концепт-разработчик, дизайнер',
       image: '', imageAlt: '',
     },
     {
