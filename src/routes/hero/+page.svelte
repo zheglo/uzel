@@ -1,9 +1,14 @@
 <script lang="ts">
+	import type { Component } from 'svelte';
 	import { createHeroIntro } from '#lib/motion/hero/intro.ts';
 	import exclamatory from '#lib/assets/hero/exclamatory.svg';
 	import ThemeSwitch from '#lib/components/ThemeSwitch.svelte';
+	import SkullSwitch from '#lib/components/SkullSwitch.svelte';
 	import HeroSkull from '#lib/components/HeroSkull.svelte';
 	import { getContext } from 'svelte';
+	import { pickBackground } from '#lib/components/hero_bg/index.ts';
+	import { fade } from 'svelte/transition';
+	import { animate } from 'motion';
 
 	import {
 		navigationIntroKey,
@@ -75,6 +80,7 @@
 	});
 
 	let showIndicators = $derived(finishProgress < 1);
+	let Background = $state<Component | null>(null);
 
 	const navigationIntro =
   getContext<NavigationIntroState>(navigationIntroKey);
@@ -96,19 +102,66 @@
 		}
 	);
 
+
+	let skullReplay = $state<number | null>(null);
+	const skullLoading = $derived(skullReplay ?? loadingProgress);
+
+	let skullAnimation: { stop: () => void } | null = null;
+
+	let skullOn = $state(false);
+	const skullVisible = $derived(!Background || skullOn);
+
+	function toggleSkull() {
+		skullAnimation?.stop();
+
+		if (skullOn) {
+			skullOn = false;
+			skullReplay = null;
+			return;
+		}
+
+		skullOn = true;
+		skullReplay = 0;
+
+		skullAnimation = animate(0, 1, {
+			duration: 3,
+			ease: 'linear',
+			onUpdate: (value) => {
+				skullReplay = value;
+			},
+			onComplete: () => {
+				skullReplay = null;
+				skullAnimation = null;
+			}
+		});
+	}
+
 	function trackHeroVisibility(element: HTMLElement) {
 		navigationIntro.heroVisible = true;
+
+		let wasVisible = true;
 
 		const observer = new IntersectionObserver(
 			([entry]) => {
 				if (!entry) return;
 
-				navigationIntro.heroVisible =
+				const visible =
 					entry.isIntersecting && entry.intersectionRatio > 0.001;
-			},
-			{
-				threshold: [0, 0.001]
+
+				navigationIntro.heroVisible = visible;
+
+			if (wasVisible && !visible) {
+				skullAnimation?.stop();
+				skullAnimation = null;
+				skullReplay = null;
+				skullOn = false;
+
+				Background = pickBackground();
 			}
+
+				wasVisible = visible;
+			},
+			{ threshold: [0, 0.001] }
 		);
 
 		observer.observe(element);
@@ -122,22 +175,31 @@
 
 <section
 	id="hero"
-	class="relative h-[100dvh] w-full overflow-hidden"
+	class="relative isolate h-[100dvh] w-full overflow-hidden"
 	aria-label="Главный экран"
 	{@attach intro}
 	{@attach trackHeroVisibility}
+
 >
+
+  {#if Background}
+    <Background />
+  {/if}
+
 	<div
-		class="hero-left absolute inset-y-0 left-0 w-[60%] bg-[var(--surface)]"
+		class="hero-left absolute inset-y-0 left-0 w-[60%]"
 		style:opacity={progress}
+		style:background-color={Background ? 'transparent' : 'var(--surface)'}
+		style:visibility={skullVisible ? 'visible' : 'hidden'}
 	>
-		<HeroSkull loading={loadingProgress} />
+			<HeroSkull loading={skullLoading} />
 	</div>
 
 	<div
 		class="absolute inset-y-0 right-0 w-[40%] bg-[var(--surface)]"
 		style:opacity={progress}
-		aria-hidden="true"
+
+		style:visibility={Background ? 'hidden' : 'visible'}
 	></div>
 
 	<div
@@ -251,8 +313,13 @@
 	</div>
 
 	<div style:opacity={progress} inert={progress < 1}>
-    <ThemeSwitch />
-  </div>
+		{#if Background}
+			<div class="skull-switch" transition:fade={{ duration: 200 }}>
+				<SkullSwitch on={skullOn} ontoggle={toggleSkull} />
+			</div>
+		{/if}
+		<ThemeSwitch />
+	</div>
 </section>
 
 <style>
@@ -363,6 +430,16 @@
 		--hero-text-logo-gap: 3dvh;
 
 		container-type: inline-size;
+	}
+
+	.skull-switch {
+		--w: var(--theme-switch-width, clamp(2.5rem, 4vw, 4rem));
+
+		position: absolute;
+		top: 0;
+		right: calc(10vw + var(--w) * 1.5);
+		z-index: 70;
+		width: calc(var(--w) * 0.55);
 	}
 
 	@media (max-width: 600px) and (orientation: portrait) {

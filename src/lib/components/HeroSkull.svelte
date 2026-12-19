@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { animate } from 'motion';
   import { getSkullPose } from '#lib/motion/hero/skull-timeline.ts';
   import boneArrow from '#lib/assets/hero/skull/bone-arrow.svg';
   import boneCross from '#lib/assets/hero/skull/bone-cross.svg';
@@ -8,27 +9,56 @@
   import eyeLeft from '#lib/assets/hero/skull/eye-left.svg';
   import eyeRight from '#lib/assets/hero/skull/eye-right.svg';
   import { createCaptionLoop } from '#lib/motion/hero/captions.ts';
+  import { poems, pickPoemIndex } from '#lib/content/scull/index.ts';
 
   let { loading }: { loading: number } = $props();
-  let leftTurns = $state(0);
-  let rightTurns = $state(0);
+
+  let leftSpin = $state(0);
+  let rightSpin = $state(0);
 
   const pose = $derived(getSkullPose(loading));
 
-  const texts = [
-    ['разрушим', 'мир насилья', 'до основанья'],
-    ['замутим', 'стиль веселья', 'без названия']
-  ];
+  let poemIndex = $state(0);
+  let stanzaIndex = $state(0);
 
-  let textIndex = $state(0);
+  const captionLoop = createCaptionLoop({
+    count: 2,
+    setIndex: (index) => {
+      if (index === 0) poemIndex = pickPoemIndex(poemIndex);
+
+      stanzaIndex = index;
+    }
+  });
 
   const ready = $derived(loading >= 1);
 
-  const captionLoop = createCaptionLoop({
-    count: texts.length,
-    setIndex: (index) => {
-      textIndex = index;
-    }
+
+  function createSpin(set: (value: number) => void) {
+    let current = 0;
+    let target = 0;
+    let controls: { stop: () => void } | null = null;
+
+    return () => {
+      controls?.stop();
+      target += 180;
+
+      controls = animate(current, target, {
+        duration: 0.7,
+        ease: [0.22, 1, 0.36, 1],
+        onUpdate: (value) => {
+          current = value;
+          set(value);
+        }
+      });
+    };
+  }
+
+  const spinLeft = createSpin((value) => {
+    leftSpin = value;
+  });
+
+  const spinRight = createSpin((value) => {
+    rightSpin = value;
   });
 
   function onEnter(action: () => void) {
@@ -67,36 +97,73 @@
   <img class="part jaw" src={jaw} alt="" draggable="false" />
 
   <div class="top" data-skull-top>
-    <img class="part skull-top" src={skullTop} alt="" draggable="false" />
-    <span class="part mark nose" style:mask-image={`url("${nose}")`}></span>
-    <span
-      class="part eye-left"
-      style:rotate={`${pose.eyeAngle}deg`}
-      {@attach onEnter(() => leftTurns++)}
-    >
-      <span
-        class="mark glyph"
-        style:mask-image={`url("${eyeLeft}")`}
-        style:rotate={`${leftTurns * 180}deg`}
-      ></span>
-    </span>
+    <svg class="part skull-top" viewBox="84 0 558 533" aria-hidden="true">
+      <defs>
+        <filter id="to-black" color-interpolation-filters="sRGB">
+          <feColorMatrix
+            type="matrix"
+            values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"
+          />
+        </filter>
 
-    <span
-      class="part eye-right"
-      style:rotate={`${-pose.eyeAngle}deg`}
-      {@attach onEnter(() => rightTurns++)}
-    >
-      <span
-        class="mark glyph"
-        style:mask-image={`url("${eyeRight}")`}
-        style:rotate={`${-rightTurns * 180}deg`}
-      ></span>
-    </span>
+        <mask
+          id="skull-holes"
+          maskUnits="userSpaceOnUse"
+          x="84"
+          y="0"
+          width="558"
+          height="533"
+        >
+          <rect x="84" y="0" width="558" height="533" fill="#fff" />
+
+          <image
+            href={nose}
+            x="310.5"
+            y="336"
+            width="105"
+            height="132"
+            filter="url(#to-black)"
+          />
+
+          <image
+            href={eyeLeft}
+            x="150.5"
+            y="210.5"
+            width="161"
+            height="161"
+            filter="url(#to-black)"
+            transform={`rotate(${pose.eyeAngle + leftSpin} 231 291)`}
+          />
+
+          <image
+            href={eyeRight}
+            x="414.5"
+            y="210.5"
+            width="161"
+            height="161"
+            filter="url(#to-black)"
+            transform={`rotate(${-pose.eyeAngle - rightSpin} 495 291)`}
+          />
+        </mask>
+      </defs>
+
+      <image
+        href={skullTop}
+        x="84"
+        y="0"
+        width="558"
+        height="533"
+        mask="url(#skull-holes)"
+      />
+    </svg>
+
+    <span class="part eye-left" {@attach onEnter(spinLeft)}></span>
+    <span class="part eye-right" {@attach onEnter(spinRight)}></span>
   </div>
 
-  {#key textIndex}
+  {#key `${poemIndex}:${stanzaIndex}`}
     <div class="caption" data-caption>
-      {#each texts[textIndex] as line (line)}
+      {#each poems[poemIndex][stanzaIndex] as line, lineIndex (lineIndex)}
         <div class="line">
           {#each [...line] as char, index (index)}
             <span class="char" data-char>{char === ' ' ? '\u00A0' : char}</span>
@@ -112,6 +179,7 @@
     position: absolute;
     inset: 0;
   }
+
   .skull {
     --u: calc(100cqw / 726);
 
@@ -132,24 +200,7 @@
     top: calc(var(--y) * var(--u));
     width: calc(var(--w) * var(--u));
     height: calc(var(--h) * var(--u));
-  }
-
-  .mark {
-    background-color: var(--surface);
-    mask-repeat: no-repeat;
-    mask-size: 100% 100%;
-  }
-
-  .glyph {
-    position: absolute;
-    inset: 0;
-    transition: rotate 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .glyph {
-      transition: none;
-    }
+    cursor: pointer;
   }
 
   .caption {
@@ -169,10 +220,6 @@
     line-height: 1.05;
   }
 
-  .part {
-    cursor: pointer;
-  }
-
   .char {
     display: inline-block;
   }
@@ -181,7 +228,6 @@
   .bone-cross { --x: 0.5; --y: 596.5; --w: 725; --h: 375; }
   .jaw { --x: 205.73; --y: 475; --w: 312; --h: 215; }
   .skull-top { --x: 84; --y: 0; --w: 558; --h: 533; }
-  .nose { --x: 310.5; --y: 336; --w: 105; --h: 132; }
   .eye-left { --x: 150.5; --y: 210.5; --w: 161; --h: 161; }
   .eye-right { --x: 414.5; --y: 210.5; --w: 161; --h: 161; }
 </style>

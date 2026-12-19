@@ -4,10 +4,11 @@
     description: string;
     image: string;
     imageAlt: string;
+    mask?: string;
     align?: 'left' | 'right';
   }
 
-    let { title, description, image, imageAlt, align = 'left' }: Props = $props();
+    let { title, description, image, imageAlt, mask, align = 'left' }: Props = $props();
 </script>
 
 
@@ -22,6 +23,16 @@
       src={image}
       alt={imageAlt}
     />
+    
+    {#if mask}
+      <img
+        class="pointer-events-none absolute left-0 block h-auto w-full bottom-[calc(var(--card-height)*-0.882)]"
+        src={mask}
+        alt=""
+        aria-hidden="true"
+        draggable="false"
+      />
+    {/if}
   </div>
 
   <div

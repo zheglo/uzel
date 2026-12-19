@@ -8,6 +8,10 @@ const GROW_SECONDS = 1.4;
 const VERTICAL_MARGIN = 0.03;
 const OVERSIZE = 1.05;
 
+const HOLD_BASE_SECONDS = 0.8;
+const HOLD_PER_CHAR_SECONDS = 0.025;
+const HOLD_MAX_SECONDS = 4;
+
 function wait(seconds: number) {
   return new Promise<void>((resolve) => setTimeout(resolve, seconds * 1000));
 }
@@ -94,13 +98,24 @@ export function createCaptionLoop({ count, setIndex }: Options) {
         await track(animate(top, { y: 0 }, { duration: 0.25, ease: 'easeInOut' }));
       })();
 
-      await Promise.all([growth, lifting]);
+       await Promise.all([growth, lifting]);
 
-      if (!active) return false;
+        if (!active) return false;
 
-      await destroyText(
-        Array.from(caption.querySelectorAll<HTMLElement>('[data-char]'))
-      );
+        const chars = Array.from(
+          caption.querySelectorAll<HTMLElement>('[data-char]')
+        );
+
+        await wait(
+          Math.min(
+            HOLD_MAX_SECONDS,
+            HOLD_BASE_SECONDS + chars.length * HOLD_PER_CHAR_SECONDS
+          )
+        );
+
+        if (!active) return false;
+
+        await destroyText(chars);
 
       return active;
     }
