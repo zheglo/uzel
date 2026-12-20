@@ -11,7 +11,8 @@ module.exports = {
       env: {
         NODE_ENV: 'production',
         HOST: '127.0.0.1',
-        PORT: '3101'
+        PORT: '3101',
+        ORIGIN: 'https://pravolevo.pro'
       }
     }
   ]
