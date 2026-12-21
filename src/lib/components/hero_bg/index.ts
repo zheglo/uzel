@@ -3,8 +3,9 @@ import Video1 from './Video1.svelte';
 import ThreeLetters from './ThreeLetters.svelte';
 import Lorelei from './Lorelei.svelte';
 import Sexlsd from './Sexlsd.svelte';
+import HeroPravolevo from './HeroPravolevo.svelte'
 
-export const backgrounds: Component[] = [Video1, ThreeLetters, Lorelei, Sexlsd];
+export const backgrounds: Component[] = [Video1, ThreeLetters, Lorelei, Sexlsd, HeroPravolevo];
 
 let last = -1;
 

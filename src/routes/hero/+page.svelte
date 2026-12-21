@@ -183,7 +183,9 @@
 >
 
   {#if Background}
-    <Background />
+    <div class="absolute inset-0 z-0">
+			<Background />
+		</div>
   {/if}
 
 	<div
