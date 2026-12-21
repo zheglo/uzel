@@ -9,7 +9,7 @@ const VERTICAL_MARGIN = 0.03;
 const OVERSIZE = 1.05;
 
 const HOLD_BASE_SECONDS = 0.8;
-const HOLD_PER_CHAR_SECONDS = 0.025;
+const HOLD_PER_CHAR_SECONDS = 0.01;
 const HOLD_MAX_SECONDS = 4;
 
 function wait(seconds: number) {
