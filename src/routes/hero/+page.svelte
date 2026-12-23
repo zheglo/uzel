@@ -2,7 +2,6 @@
 	import type { Component } from 'svelte';
 	import { createHeroIntro } from '#lib/motion/hero/intro.ts';
 	import exclamatory from '#lib/assets/hero/exclamatory.svg';
-	import ThemeSwitch from '#lib/components/ThemeSwitch.svelte';
 	import SkullSwitch from '#lib/components/SkullSwitch.svelte';
 	import HeroSkull from '#lib/components/HeroSkull.svelte';
 	import { getContext } from 'svelte';
@@ -320,7 +319,6 @@
 				<SkullSwitch on={skullOn} ontoggle={toggleSkull} />
 			</div>
 		{/if}
-		<ThemeSwitch />
 	</div>
 </section>
 
