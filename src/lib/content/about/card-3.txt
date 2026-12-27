@@ -1,4 +1,4 @@
-Навыки: графический/веб- дизайн, арт-дирекшн, иллюстрация, типографика, копирайтинг, нейминг, сайты фуллстек.
+Навыки: графический/веб- дизайн, арт-дирекшн, иллюстрация, типографика, брендинг, копирайтинг, нейминг, сайты фуллстек.
 
 Православный монархист-меломан. Родился в Марьиной Роще; в пионерах был барабанщиком, двоечником и прогульщиком, занимался в художественной школе, где рисовал лучше всех; после школы путешествовал автостопом, дружил с хиппи-наркоманами, а также с ленинградскими художниками и музыкантами; сочинил штук 100 стихотворений; написал несколько картин маслом; делал:
 
@@ -20,4 +20,4 @@
 
 Стек: Adobe: InDesign, Illustrator, Photoshop, After Effects; Figma, Corel Painter, Svelte 5, SvelteKit 3, TypeScript, UnoCSS, Motion, SVG
 
-Плэй-лист: The Stooges, Stranglers, Sade, Chic, Marvin Gaye, Roxy Music, The Fall, Wire, Yello, Gang of Four, Magazine, Public Image Ltd, Mink DeVille, Orchestral Manoeuvres In The Dark, Siouxsie and The Banshees, Ian Dury And The Blockheads, Be Bop Deluxe, Fun Boy Three, The The, The Breeders, Big Black, Mission Of Burma, Spacemen 3, Scritti Politti, Prince, Soul Coughing, Shudder To Think, Fugazi, Morrissey, Sky Ferreira, Working Men's Club, Girl Band/Gilla Band, Fontaines D.C., Yard Act, Heartworms, Brigitte Calls Me Baby, Dry Cleaning, English Teacher, Fat Dog, Fat White Family (+ Decius, The Moonlandingz, Warmduscher), Twisted Teens, Slayyyter, Snõõper, Maruja, Shame, Squid, Sprints, Geese, Sabrina Carpenter, Magdalena Bay, Jessie Ware, Niia, Gelli Haha, Yves Tumor
+Плэй-лист: The Stooges, Stranglers, Sade, Chic, Marvin Gaye, Roxy Music, The Fall, Wire, Yello, Gang of Four, Magazine, Public Image Ltd, Mink DeVille, Orchestral Manoeuvres In The Dark, Siouxsie and The Banshees, Ian Dury And The Blockheads, Be Bop Deluxe, Fun Boy Three, The The, The Breeders, Big Black, Mission Of Burma, Spacemen 3, Scritti Politti, Prince, Soul Coughing, Shudder To Think, Fugazi, Morrissey, Sky Ferreira, Do Nothing, Working Men's Club, Girl Band/Gilla Band, Fontaines D.C., Yard Act, Heartworms, Brigitte Calls Me Baby, Dry Cleaning, English Teacher, Fat Dog, Fat White Family (+ Decius, The Moonlandingz, Warmduscher), Twisted Teens, Slayyyter, Snõõper, Maruja, Shame, Squid, Sprints, Geese, Sabrina Carpenter, Magdalena Bay, Jessie Ware, Niia, Gelli Haha, Yves Tumor, Adult DVD, The Itch, Brutalismus 3000

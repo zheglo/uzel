@@ -56,9 +56,6 @@ textarea {
   --screen-line-width: min(32px, 1.25vw);
   --surface: #d0d3d0;
 }
-:root[data-theme='gold'] {
-  --surface: #dbb333;
-}
 
 @property --reveal {
   syntax: '<length>';

@@ -1,4 +1,3 @@
-
 <script lang="ts">
   import { getContext } from 'svelte';
 
@@ -10,7 +9,6 @@
   const navigationIntro =
     getContext<NavigationIntroState>(navigationIntroKey);
 </script>
-
 
 <a
   data-navigation-logo
@@ -41,9 +39,7 @@
 </a>
 
 <style>
-  .hero-logo {
-    color: #000;
-
+  :global(:root) {
     --hero-text-width: min(1150px, 54vw);
     --hero-logo-height: min(196px, 7.65625vw);
     --hero-text-height: calc(88dvh - var(--hero-logo-height));
@@ -91,20 +87,13 @@
       60vw - var(--screen-line-width) - var(--dock-side)
     );
     --mark-fill: calc(var(--dock-width) * 128 / 558);
-  }
 
-  .hero-logo.logo-hover-enabled:hover,
-  .hero-logo.logo-hover-enabled:focus-visible {
-    color: #c1272d;
-  }
-
-  .hero-logo:focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: 4px;
+    /* Кнопка блога: 42/128 высоты знака */
+    --blog-button-size: calc(var(--hero-mark-size) * 42 / 128);
   }
 
   @media (max-width: 600px) and (orientation: portrait) {
-    .hero-logo {
+    :global(:root) {
       --hero-logo-height: calc(60vw * 196 / 902);
 
       --hero-first-row-height: min(
@@ -120,22 +109,36 @@
   }
 
   @media (max-width: 900px) {
-  .hero-logo.logo-hover-enabled {
-    --hero-mark-size: min(
-      var(--mark-fill),
-      max(var(--mark-natural), var(--mark-floor))
-    );
+    :global(:root) {
+      --hero-mark-size: min(
+        var(--mark-fill),
+        max(var(--mark-natural), var(--mark-floor))
+      );
 
-    --hero-logo-left: max(
-      0px,
-      min(
-        calc(
-          30vw + var(--hero-text-width) / 2
-          - var(--mark-natural) * (614 + 46 + 128) / 128
-        ),
-        calc(var(--dock-width) - var(--hero-mark-size) * 558 / 128)
-      )
-    );
+      --hero-logo-left: max(
+        0px,
+        min(
+          calc(
+            30vw + var(--hero-text-width) / 2
+            - var(--mark-natural) * (614 + 46 + 128) / 128
+          ),
+          calc(var(--dock-width) - var(--hero-mark-size) * 558 / 128)
+        )
+      );
+    }
   }
-}
+
+  .hero-logo {
+    color: #000;
+  }
+
+  .hero-logo.logo-hover-enabled:hover,
+  .hero-logo.logo-hover-enabled:focus-visible {
+    color: #c1272d;
+  }
+
+  .hero-logo:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
 </style>
