@@ -35,8 +35,6 @@ const O_CX = 146.5;
 const R_OUTER = 22.5;
 const R_INNER = 13.5;
 
-const X_MAX = 45;
-
 const T = {
   morph: [0, 0.45],
   widen: [0.45, 1.15],
@@ -60,12 +58,6 @@ const C = {
 } as const;
 
 const FULL = T.end + C.end;
-
-interface Options {
-  onopen?: () => void;
-  onclosed?: () => void;
-  onprogress?: (frame: number, text: number) => void;
-}
 
 interface Geometry {
   left: number;
@@ -221,12 +213,11 @@ export function createBlogButton({
         lineStart: (lineStartPx - rect.left) / unit,
         unit,
       };
+    }
 
-      go(T.end, (time - T.end) * 0.6, () => {
-        geometry = null;
-        onclosed?.();
-        if (!hovering && !button.matches(':focus-visible')) collapse();
-      });
+    function crossFor(current: Geometry) {
+      const mobile = window.matchMedia('(max-width: 900px)').matches;
+      return current.line * (mobile ? 2 : 1);
     }
 
     function render(total: number) {
@@ -374,8 +365,7 @@ export function createBlogButton({
 
       opened = true;
       geometry = measure();
-
-      crossSize = geometry.line * 2;
+      crossSize = crossFor(geometry);
 
       button.setAttribute('aria-expanded', 'true');
       onopen?.();
@@ -419,8 +409,8 @@ export function createBlogButton({
 
       geometry = measure();
 
-      const mobile = window.matchMedia('(max-width: 900px)').matches;
-      crossSize = geometry.line * (mobile ? 2 : 1);
+    const mobile = window.matchMedia('(max-width: 900px)').matches;
+    crossSize = geometry.line * (mobile ? 2 : 1);
 
       render(time);
     }
