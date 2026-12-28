@@ -160,6 +160,7 @@ export function createBlogButton({
     const svg = button.querySelector<SVGSVGElement>('[data-blog="svg"]');
     const plate = button.querySelector<SVGRectElement>('[data-blog="plate"]');
     const cross = button.querySelector<SVGGElement>('[data-blog="x"]');
+    const halo = button.querySelector<SVGPathElement>('[data-blog="ring"]');
 
     const lift = list<SVGGElement>('lift');
     const b = list<SVGGElement>('b');
@@ -219,6 +220,20 @@ export function createBlogButton({
     function crossFor(current: Geometry) {
       const mobile = window.matchMedia('(max-width: 900px)').matches;
       return current.line * (mobile ? 2 : 1);
+    }
+
+    function layoutRing() {
+      if (!halo) return;
+
+      const unit = svg!.getBoundingClientRect().width / BASE || 1;
+      const sw = 1 / unit;
+      const r = BASE / 2 + sw / 2;
+
+      halo.setAttribute('stroke-width', String(sw));
+      halo.setAttribute(
+        'd',
+        `M ${CY - r} ${CY} A ${r} ${r} 0 0 0 ${CY + r} ${CY} A ${r} ${r} 0 0 0 ${CY - r} ${CY}`
+      );
     }
 
     function render(total: number) {
@@ -299,6 +314,8 @@ export function createBlogButton({
         'transform',
         `translate(${TX_L * moveL} ${L_DROP * fallL}) rotate(${FALL_ANGLE * fallL} ${PIVOT_X} ${LC}) ${FINAL_POSE}`
       );
+
+      halo?.setAttribute('opacity', String(1 - p1));
 
       const outer = R_OUTER * Math.max(0, seg(t, T.outerO, backOut));
       const inner = R_INNER * seg(t, T.innerO, out);
@@ -402,6 +419,8 @@ export function createBlogButton({
     }
 
     function onResize() {
+      layoutRing();
+
       if (!opened) return;
 
       geometry = measure();
@@ -412,6 +431,8 @@ export function createBlogButton({
       render(time);
     }
 
+
+    layoutRing();
     render(0);
 
     button.addEventListener('pointerenter', expand);

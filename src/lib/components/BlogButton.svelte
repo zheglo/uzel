@@ -77,6 +77,14 @@
       </clipPath>
     </defs>
 
+    <path
+      data-blog="ring"
+      class="blog-ring"
+      pathLength="1"
+      fill="none"
+      pointer-events="none"
+    />
+
     <rect
       data-blog="plate"
       x="0"
@@ -122,5 +130,39 @@
   .blog-button:focus-visible {
     outline: 2px solid #c1272d;
     outline-offset: 3px;
+  }
+
+  .blog-ring {
+    stroke: #000;
+    stroke-opacity: 0.35;
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: 1;
+  }
+
+  :global(.hero-blog.is-shown) .blog-ring {
+    animation: blog-ring 900ms cubic-bezier(0.4, 0, 0.2, 1) 1000ms both;
+  }
+
+  @keyframes blog-ring {
+    from {
+      stroke-dashoffset: 1;
+      stroke-opacity: 0.35;
+    }
+    85% {
+      stroke-dashoffset: 0;
+      stroke-opacity: 0.35;
+    }
+    to {
+      stroke-dashoffset: 0;
+      stroke-opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :global(.hero-blog.is-shown) .blog-ring {
+      animation: none;
+      stroke-dashoffset: 0;
+      stroke-opacity: 1;
+    }
   }
 </style>
