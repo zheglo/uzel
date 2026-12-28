@@ -517,17 +517,24 @@
     position: fixed;
     z-index: 30;
     left: calc(var(--hero-logo-left) + var(--hero-mark-size));
-    top: calc(var(--hero-mark-size) - var(--blog-button-size));
+    top: calc(var(--hero-mark-size) * 0.6);
     transition:
       transform 200ms ease-out,
       opacity 200ms ease-out;
   }
 
-  .hero-blog:not(.is-shown) {
-    opacity: 0;
-    transform: translateY(calc(-1 * var(--hero-mark-size)));
-    pointer-events: none;
-  }
+
+	.hero-blog.is-shown {
+		transition:
+			transform 650ms cubic-bezier(0.22, 1, 0.36, 1) 350ms,
+			opacity 300ms ease-out 350ms;
+	}
+
+	.hero-blog:not(.is-shown) {
+		opacity: 0;
+		transform: translateY(-100%);
+		pointer-events: none;
+	}
 
   .hero-blog-frame {
     --panel-side: calc(40vw * 29 / 488);
@@ -557,7 +564,8 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .hero-blog {
+    .hero-blog,
+		.hero-blog.is-shown {
       transition: none;
     }
   }

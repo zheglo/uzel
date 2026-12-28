@@ -30,28 +30,30 @@
     data-blog="svg"
     class="block size-full overflow-visible"
     xmlns="http://www.w3.org/2000/svg"
-    viewBox="0 0 42 42"
+    viewBox="0 0 58 58"
     aria-hidden="true"
   >
     {#snippet letters()}
-      <g data-blog="lift">
-        <g data-blog="b">
-          <rect x="11.71" y="8" width="5.2" height="26" />
-          <rect data-blog="b-bar" x="11.71" y="8" width="19.64" height="5.2" />
-          <circle cx="24.71" cy="26.2" r="7.8" />
-        </g>
+      <g transform="translate(0 8)">
+        <g data-blog="lift">
+          <g data-blog="b">
+            <rect x="11.71" y="8" width="5.2" height="26" />
+            <rect data-blog="b-bar" x="11.71" y="8" width="16.49" height="5.2" />
+            <circle cx="24.71" cy="26.2" r="7.8" />
+          </g>
 
-        <g data-blog="g" visibility="hidden">
-          <rect x="11.71" y="8" width="5.2" height="26" />
-          <rect x="11.71" y="8" width="26" height="5.2" />
-        </g>
+          <g data-blog="g" visibility="hidden">
+            <rect x="11.71" y="8" width="5.2" height="26" />
+            <rect x="11.71" y="8" width="26" height="5.2" />
+          </g>
 
-        <g data-blog="l" visibility="hidden">
-          <rect x="11.71" y="8" width="5.2" height="26" />
-          <rect x="11.71" y="8" width="26" height="5.2" />
-        </g>
+          <g data-blog="l" visibility="hidden">
+            <rect x="11.71" y="8" width="5.2" height="26" />
+            <rect x="11.71" y="8" width="26" height="5.2" />
+          </g>
 
-        <path data-blog="o" fill-rule="evenodd" d="" />
+          <path data-blog="o" fill-rule="evenodd" d="" />
+        </g>
       </g>
     {/snippet}
 
@@ -71,7 +73,7 @@
       </mask>
 
       <clipPath id="{uid}-above" clipPathUnits="userSpaceOnUse">
-        <rect x="-3000" y="-3000" width="8000" height="2992" />
+        <rect x="-3000" y="-3000" width="8000" height="3000" />
       </clipPath>
     </defs>
 
@@ -79,9 +81,9 @@
       data-blog="plate"
       x="0"
       y="0"
-      width="42"
-      height="42"
-      rx="21"
+      width="58"
+      height="58"
+      rx="29"
       fill="#fff"
       mask="url(#{uid}-mask)"
     />

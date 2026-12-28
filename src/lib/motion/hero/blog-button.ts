@@ -1,16 +1,17 @@
 import { animate } from 'motion';
 import type { Attachment } from 'svelte/attachments';
 
-const BASE = 42;
+const BASE = 58;
 const PLATE_W = 430;
 const PLATE_H = 58;
 const CY = BASE / 2;
+const LC = 21; // центр букв в их исходной системе
 const PLATE_TOP = CY - PLATE_H / 2;
 const PLATE_BOTTOM = CY + PLATE_H / 2;
 
 const STEM_X = 11.71;
 const STEM_H = 26;
-const BAR_W0 = 19.64;
+const BAR_W0 = 16.49;
 const BAR_W1 = STEM_H;
 
 const K = 45 / STEM_H;
@@ -28,7 +29,7 @@ const TX_G_OVER = PLATE_W - EDGE_GAP - B_BAR_RIGHT;
 const L_CENTER_X = 88.82;
 const L_CENTER_Y = 41.73 - 8;
 const TX_L = L_CENTER_X - PIVOT_X;
-const L_DROP = L_CENTER_Y - CY;
+const L_DROP = L_CENTER_Y - LC;
 const FALL_ANGLE = 45;
 
 const O_CX = 146.5;
@@ -43,7 +44,7 @@ const T = {
   fallL: [0.95, 1.55],
   outerO: [0.7, 1.1],
   innerO: [0.95, 1.3],
-  bar: [1.55, 1.85],
+  bar: [1.5, 1.85],
   end: 1.85
 } as const;
 
@@ -109,7 +110,7 @@ function seg(t: number, [start, end]: readonly [number, number], ease: Ease) {
 const lerp = (a: number, b: number, p: number) => a + (b - a) * p;
 
 const scaleAbout = (k: number) =>
-  `translate(0 ${CY}) scale(${k}) translate(0 ${-CY})`;
+  `translate(0 ${LC}) scale(${k}) translate(0 ${-LC})`;
 
 const FINAL_POSE = `translate(${TX_B} 0) ${scaleAbout(K)}`;
 
@@ -236,13 +237,13 @@ export function createBlogButton({
       const side = seg(c, C.side, inOut);
       const slide = seg(c, C.x, out);
 
-      const h = lerp(BASE, PLATE_H, p1);
+      const h = PLATE_H;
       const w = h + (PLATE_W - PLATE_H) * widen;
 
       let x0 = 0;
       let x1 = w;
-      let top = CY - h / 2;
-      let bottom = CY + h / 2;
+      let top = PLATE_TOP;
+      let bottom = PLATE_BOTTOM;
 
       if (c > 0 && geometry) {
         bottom = lerp(PLATE_BOTTOM, geometry.bottom, down);
@@ -277,17 +278,13 @@ export function createBlogButton({
       plate!.setAttribute('y', String(top));
       plate!.setAttribute('width', String(x1 - x0));
       plate!.setAttribute('height', String(bottom - top));
-      plate!.setAttribute('rx', String((BASE / 2) * (1 - p1)));
+      plate!.setAttribute('rx', String((PLATE_H / 2) * (1 - p1)));
 
       const riseDistance = geometry ? Math.max(0, geometry.space) : LETTER_H;
 
       set(lift, 'transform', `translate(0 ${-riseDistance * rise})`);
 
-      set(
-        b,
-        'transform',
-        `translate(${TX_B * p1} 0) ${scaleAbout(lerp(1, K, p1))}`
-      );
+      set(b, 'transform', FINAL_POSE);
       set(bBar, 'width', String(lerp(BAR_W0, BAR_W1, bar)));
 
       const copiesVisible = t >= T.widen[0] ? 'visible' : 'hidden';
@@ -300,13 +297,13 @@ export function createBlogButton({
       set(
         l,
         'transform',
-        `translate(${TX_L * moveL} ${L_DROP * fallL}) rotate(${FALL_ANGLE * fallL} ${PIVOT_X} ${CY}) ${FINAL_POSE}`
+        `translate(${TX_L * moveL} ${L_DROP * fallL}) rotate(${FALL_ANGLE * fallL} ${PIVOT_X} ${LC}) ${FINAL_POSE}`
       );
 
       const outer = R_OUTER * Math.max(0, seg(t, T.outerO, backOut));
       const inner = R_INNER * seg(t, T.innerO, out);
 
-      set(o, 'd', ring(O_CX, CY, outer, inner));
+      set(o, 'd', ring(O_CX, LC, outer, inner));
 
       if (c > 0 && geometry && crossSize > 0 && slide > 0) {
         const finalY = PLATE_TOP - crossSize;

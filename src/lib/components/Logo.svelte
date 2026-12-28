@@ -88,8 +88,8 @@
     );
     --mark-fill: calc(var(--dock-width) * 128 / 558);
 
-    /* Кнопка блога: 42/128 высоты знака */
-    --blog-button-size: calc(var(--hero-mark-size) * 42 / 128);
+    /* Кнопка блога: 58/128 высоты знака */
+    --blog-button-size: calc(var(--hero-mark-size) * 58 / 128);
   }
 
   @media (max-width: 600px) and (orientation: portrait) {
