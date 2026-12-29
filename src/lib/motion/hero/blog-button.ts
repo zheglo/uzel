@@ -161,6 +161,7 @@ export function createBlogButton({
     const plate = button.querySelector<SVGRectElement>('[data-blog="plate"]');
     const cross = button.querySelector<SVGGElement>('[data-blog="x"]');
     const halo = button.querySelector<SVGPathElement>('[data-blog="ring"]');
+    const disc = button.querySelector<SVGCircleElement>('[data-blog="disc"]');
 
     const lift = list<SVGGElement>('lift');
     const b = list<SVGGElement>('b');
@@ -190,6 +191,7 @@ export function createBlogButton({
     let lineShift = 0;
     let lastFrame = 0;
     let lastText = 0;
+    let ringDone = false;
 
     function measure(): Geometry {
       const rect = svg!.getBoundingClientRect();
@@ -234,6 +236,75 @@ export function createBlogButton({
         'd',
         `M ${CY - r} ${CY} A ${r} ${r} 0 0 0 ${CY + r} ${CY} A ${r} ${r} 0 0 0 ${CY - r} ${CY}`
       );
+    }
+
+    const host = button.closest<HTMLElement>('.hero-blog');
+
+    let ringControls: { stop: () => void } | null = null;
+    let ringRun = 0;
+    let wasShown = false;
+
+    function resetRing() {
+      ringRun += 1;
+      ringControls?.stop();
+      ringControls = null;
+
+      if (!halo) return;
+
+      halo.style.strokeDashoffset = '1';
+      halo.style.strokeOpacity = '0.35';
+    }
+
+    function playRing() {
+      resetRing();
+
+      if (!halo) return;
+
+      if (reducedMotion.matches) {
+        halo.style.strokeDashoffset = '0';
+        halo.style.strokeOpacity = '1';
+        return;
+      }
+
+      const run = ringRun;
+
+      ringControls = animate(0, 1, {
+        duration: 0.9,
+        delay: 1,
+        ease: [0.4, 0, 0.2, 1],
+        onUpdate: (value) => {
+          if (run !== ringRun || !halo) return;
+          halo.style.strokeDashoffset = String(1 - value);
+        },
+        onComplete: () => {
+          if (run !== ringRun || !halo) return;
+          halo.style.strokeDashoffset = '0';
+          halo.style.strokeOpacity = '1';
+          ringDone = true;
+          render(time);
+        }
+      });
+    }
+
+    function syncRing() {
+      const shown = host?.classList.contains('is-shown') ?? false;
+
+      if (shown === wasShown) return;
+
+      wasShown = shown;
+
+      if (shown) void playRing();
+      else resetRing();
+    }
+
+    const ringObserver = new MutationObserver(syncRing);
+
+    if (host) {
+      ringObserver.observe(host, {
+        attributes: true,
+        attributeFilter: ['class']
+      });
+
     }
 
     function render(total: number) {
@@ -315,7 +386,11 @@ export function createBlogButton({
         `translate(${TX_L * moveL} ${L_DROP * fallL}) rotate(${FALL_ANGLE * fallL} ${PIVOT_X} ${LC}) ${FINAL_POSE}`
       );
 
-      halo?.setAttribute('opacity', String(1 - p1));
+      halo?.setAttribute('opacity', String(1 - Math.min(1, p1 * 4)));
+
+      if (disc) {
+        disc.style.opacity = ringDone ? String(1 - Math.min(1, p1 * 4)) : '0';
+      }
 
       const outer = R_OUTER * Math.max(0, seg(t, T.outerO, backOut));
       const inner = R_INNER * seg(t, T.innerO, out);
@@ -433,6 +508,8 @@ export function createBlogButton({
 
 
     layoutRing();
+    syncRing();
+    render(0);
     render(0);
 
     button.addEventListener('pointerenter', expand);
@@ -444,6 +521,8 @@ export function createBlogButton({
     window.addEventListener('resize', onResize);
 
     return () => {
+      ringObserver.disconnect();
+      resetRing();
       controls?.stop();
       button.removeEventListener('pointerenter', expand);
       button.removeEventListener('pointerleave', collapse);
