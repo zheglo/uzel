@@ -24,6 +24,7 @@
   import { createLongPress } from '#lib/motion/about/long-press.ts';
   import AboutHeading from '#lib/components/AboutHeading.svelte';
   import { watchPhotoLoad } from '#lib/motion/about/photo-loader.ts';
+  import AboutButton from '#lib/components/AboutButton.svelte';
 
   interface Card {
     id: string;
@@ -115,7 +116,7 @@
   let hamburgerHover = false;
   let closeTask: Promise<void> = Promise.resolve();
 
-  let photoBox: HTMLElement | undefined;
+  let photoBox = $state<HTMLElement>();
 
   let previewId = $state<string | null>(null);
   let headingBox = $state<HTMLElement>();
@@ -126,6 +127,24 @@
   const headingCard = $derived(cards.find((card) => card.id === headingId));
 
   const activeCard = $derived(cards.find((card) => card.id === activeId));
+
+  const cardButtons: Record<string, Array<{ letter: 'Б' | 'Р'; label: string }>> = {
+    'card-3': [
+      { letter: 'Б', label: 'Блог' },
+      { letter: 'Р', label: 'Р' }
+    ]
+  };
+
+  let closing = $state(false);
+
+  const buttonCards = $derived(cardButtons[headingId ?? ''] ?? []);
+  const buttonShown = $derived(
+    !closing && activeId !== null && (cardButtons[activeId]?.length ?? 0) > 0
+  );
+
+  let settled = $state(false);
+
+  const buttonCard = $derived(cardButtons[headingId ?? '']);
 
   $effect(() => {
     const id = activeCard?.photo ? activeCard.id : null;
@@ -165,6 +184,7 @@
         activeId = null;
         cards = shuffle(cards);
         suspendedId = null;
+        settled = false;
       }
     });
 
@@ -174,9 +194,12 @@
   }
 
   async function closeCard() {
+    closing = true;
     await transition.close();
     activeId = null;
     headingId = null;
+    closing = false;
+    settled = false;
   }
 
   function suspendPanel() {
@@ -290,7 +313,10 @@
       leftPart,
       rightPart,
       photo: photoBox,
-      headingBox
+      headingBox,
+        onsettled: () => {
+        if (activeId === id) settled = true;
+      }
     });
 
     opening = false;
@@ -376,6 +402,21 @@
         />
       </svg>
     </div>
+
+    {#if buttonCard}
+      {#each buttonCards as button, index (button.letter)}
+        <AboutButton
+          {index}
+          letter={button.letter}
+          label={button.label}
+          shown={buttonShown}
+          ready={settled}
+          photo={photoBox}
+          {frame}
+          onactivate={() => {}}
+        />
+      {/each}
+    {/if}
 
     <AboutPanel bind:frame>
       {#each aboutTexts[activeCard?.id ?? ''] ?? [] as paragraph, index (index)}

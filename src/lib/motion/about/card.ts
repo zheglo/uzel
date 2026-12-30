@@ -48,6 +48,7 @@ interface AboutCardElements {
   rightPart: HTMLElement;
   photo?: HTMLElement;
   headingBox?: HTMLElement;
+  onsettled?: () => void;
 }
 
 interface ActiveCard extends AboutCardElements {
@@ -232,41 +233,41 @@ export function createAboutCardTransition() {
   }
 
   function collapse(card: ActiveCard) {
-  if (!dropped || collapsed) return [];
+    if (!dropped || collapsed) return [];
 
-  const size = currentDrop(card);
+    const size = currentDrop(card);
 
-  if (size === 0) return [];
+    if (size === 0) return [];
 
-  collapsed = true;
-  dropped = false;
+    collapsed = true;
+    dropped = false;
 
-  const rise = animate(
-    card.frame,
-    { '--frame-drop': [`${size}px`, '0px'] },
-    SCROLL_MOTION
-  );
-
-  const list = [rise, ...(card.heading?.conceal(SCROLL_MOTION) ?? [])];
-
-  if (card.photo) {
-    const photo = card.photo;
-
-    list.push(
-      animate(
-        photo,
-        { transform: ['translateY(0px)', `translateY(${-size}px)`], opacity: [1, 0] },
-        SCROLL_MOTION
-      )
+    const rise = animate(
+      card.frame,
+      { '--frame-drop': [`${size}px`, '0px'] },
+      SCROLL_MOTION
     );
 
-    void rise.then(() => {
-      if (!collapsed) return;
+    const list = [rise, ...(card.heading?.conceal(SCROLL_MOTION) ?? [])];
 
-      photo.style.transform = `translateY(${-size}px)`;
-      photo.style.opacity = '0';
-    });
-  }
+    if (card.photo) {
+      const photo = card.photo;
+
+      list.push(
+        animate(
+          photo,
+          { transform: ['translateY(0px)', `translateY(${-size}px)`], opacity: [1, 0] },
+          SCROLL_MOTION
+        )
+      );
+
+      void rise.then(() => {
+        if (!collapsed) return;
+
+        photo.style.transform = `translateY(${-size}px)`;
+        photo.style.opacity = '0';
+      });
+    }
 
     void rise.then(() => {
       if (collapsed) card.frame.style.setProperty('--frame-drop', '0px');
@@ -491,6 +492,7 @@ export function createAboutCardTransition() {
     if (token !== revision) return;
 
     heading?.finish();
+    card.onsettled?.();
   }
 
   function open(item: HTMLElement, elements: AboutCardElements): boolean {
@@ -504,7 +506,8 @@ export function createAboutCardTransition() {
       preview = null;
     }
 
-    const { panel, frame, markBox, leftPart, rightPart, photo, headingBox } = elements;
+    const { panel, frame, markBox, leftPart, rightPart, photo, headingBox, onsettled } =
+      elements;
     const shell = item.querySelector<HTMLElement>('[data-card-shell]');
     const plate = item.querySelector<HTMLElement>('[data-card-plate]');
     const mark = markBox.querySelector<HTMLElement>('[data-line-mark]');
@@ -525,6 +528,7 @@ export function createAboutCardTransition() {
       leftPart,
       rightPart,
       photo,
+      onsettled,
       heading: undefined
     };
 
@@ -589,9 +593,9 @@ export function createAboutCardTransition() {
         card.heading?.showText();
         card.heading?.finish();
         headingFinal = true;
-        headingFinal = true;
         card.frame.style.setProperty('--frame-drop', `${card.frame.offsetWidth}px`);
         dropped = true;
+        card.onsettled?.();
       }
 
       stage = isNarrow ? 4 : 2;
@@ -638,7 +642,6 @@ export function createAboutCardTransition() {
       headTop: card.heading?.currentTop() ?? '0px'
     };
 
-
     dropped = false;
     headingFinal = false;
 
@@ -679,7 +682,7 @@ export function createAboutCardTransition() {
                   ease: EASE
                 })
               ]
-            : []),
+            : [])
         ]);
 
         if (token !== revision) return;
